@@ -1,3 +1,6 @@
+[![English](https://img.shields.io/badge/-English-lightgrey)](README.md)
+[![Русский](https://img.shields.io/badge/-Русский-blue)](README_RU.md)
+
 # Paradise
 
 A Leanback-based Android TV app for browsing movies and TV series, powered by [The Movie Database (TMDB)](https://www.themoviedb.org/) API.

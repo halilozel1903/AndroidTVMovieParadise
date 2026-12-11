@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name" translatable="false">Paradise</string>
+    <string name="under" translatable="false">-</string>
+
+    <!-- Home rows -->
+    <string name="row_now_playing">Сейчас в кино</string>
+    <string name="row_top_rated">Высокий рейтинг</string>
+    <string name="row_popular">Популярное</string>
+    <string name="row_upcoming">Скоро выйдут</string>
+    <string name="row_tv_on_the_air">Сейчас в эфире</string>
+    <string name="row_tv_airing_today">Сегодня в эфире</string>
+    <string name="row_tv_popular">Популярные сериалы</string>
+    <string name="row_tv_top_rated">Лучшие сериалы</string>
+    <string name="press_back_again_to_exit">Нажмите «Назад» ещё раз для выхода</string>
+
+    <!-- Detail -->
+    <string name="overview_label">Описание</string>
+    <string name="watch_providers_label">Где посмотреть</string>
+    <string name="cast_label">В ролях</string>
+    <string name="genres_label">Жанры</string>
+    <string name="recommendations_label">Рекомендации</string>
+    <string name="movies_label">Фильмы</string>
+    <string name="series_label">Сериалы</string>
+    <string name="watch_trailer">СМОТРЕТЬ ТРЕЙЛЕР</string>
+    <string name="biography_label">Биография</string>
+    <string name="poster_content_description">Постер</string>
+
+    <!-- Loading, empty and error states -->
+    <string name="error_network">Ошибка подключения</string>
+    <string name="retry_action">Повторить</string>
+    <string name="empty_search">Ничего не найдено</string>
+    <string name="empty_genre">В этом жанре ничего не найдено</string>
+    <string name="empty_row">Здесь пока пусто</string>
+
+    <!-- Search -->
+    <string name="search_results_label">Результаты поиска</string>
+    <string name="search_title">Поиск фильмов</string>
+
+    <!-- Trailer player -->
+    <string name="player_error">Не удалось загрузить трейлер</string>
+    <string name="player_loading">Загрузка трейлера…</string>
+    <string name="player_go_back">Назад</string>
+    <string name="player_open_youtube">Открыть в YouTube</string>
+</resources>
