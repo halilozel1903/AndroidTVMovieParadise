@@ -1,6 +1,8 @@
 package com.halil.ozel.movieparadise.ui.main;
 
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.SparseArray;
@@ -8,7 +10,6 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.app.BrowseSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
@@ -19,25 +20,23 @@ import androidx.leanback.widget.OnItemViewSelectedListener;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
+import androidx.leanback.widget.SinglePresenterSelector;
 
 import com.halil.ozel.movieparadise.App;
 import com.halil.ozel.movieparadise.R;
-import com.halil.ozel.movieparadise.dagger.modules.HttpClientModule;
+import com.halil.ozel.movieparadise.data.api.ImageUrls;
+import com.halil.ozel.movieparadise.data.api.TheMovieDbAPI;
 import com.halil.ozel.movieparadise.data.models.Movie;
 import com.halil.ozel.movieparadise.data.models.MovieResponse;
 import com.halil.ozel.movieparadise.data.models.TvShow;
 import com.halil.ozel.movieparadise.data.models.TvShowResponse;
 import com.halil.ozel.movieparadise.ui.base.GlideBackgroundManager;
 import com.halil.ozel.movieparadise.ui.base.TvRows;
+import com.halil.ozel.movieparadise.ui.common.MediaNavigator;
 import com.halil.ozel.movieparadise.ui.common.RowLoadingHelper;
 import com.halil.ozel.movieparadise.ui.common.UiStateItem;
-import com.halil.ozel.movieparadise.ui.detail.DetailFragment;
-import com.halil.ozel.movieparadise.ui.detail.MediaDetailActivity;
-import com.halil.ozel.movieparadise.ui.movie.MovieCardView;
 import com.halil.ozel.movieparadise.ui.movie.MoviePresenter;
 import com.halil.ozel.movieparadise.ui.search.SearchActivity;
-import com.halil.ozel.movieparadise.ui.tv.TvDetailFragment;
-import com.halil.ozel.movieparadise.ui.tv.TvShowCardView;
 import com.halil.ozel.movieparadise.ui.tv.TvShowPresenter;
 
 import java.util.List;
@@ -54,6 +53,7 @@ public class MainFragment extends BrowseSupportFragment
     MainPresenter presenter;
 
     private GlideBackgroundManager glideBackgroundManager;
+    private HeroPanel heroPanel;
     private Object selectedItem;
     private SparseArray<MovieRow> movieRowSparseArray;
     private SparseArray<ListRow> visibleRows;
@@ -84,8 +84,9 @@ public class MainFragment extends BrowseSupportFragment
 
         glideBackgroundManager = new GlideBackgroundManager(requireActivity());
 
-        setBrandColor(ContextCompat.getColor(requireContext(), R.color.primary_dark_transparent));
+        setBrandColor(headersColor());
         setHeadersState(HEADERS_ENABLED);
+        setHeaderPresenterSelector(new SinglePresenterSelector(new NavigationHeaderPresenter()));
         setHeadersTransitionOnBackEnabled(true);
         setSearchAffordanceColor(ContextCompat.getColor(requireContext(), R.color.accent_color));
 
@@ -93,11 +94,44 @@ public class MainFragment extends BrowseSupportFragment
             startActivity(new Intent(requireActivity(), SearchActivity.class));
         });
 
+        setUpHero(view);
         createDataRows();
         createRows();
         prepareEntranceTransition();
 
         loadInitialRows();
+    }
+
+    private int headersColor() {
+        return ContextCompat.getColor(requireContext(), R.color.primary_dark_transparent);
+    }
+
+    private void setUpHero(View view) {
+        heroPanel = new HeroPanel(view.findViewById(androidx.leanback.R.id.browse_frame));
+        heroPanel.setHeadersVisible(isShowingHeaders(), false);
+        setBrowseTransitionListener(new BrowseTransitionListener() {
+            @Override
+            public void onHeadersTransitionStart(boolean withHeaders) {
+                heroPanel.setHeadersVisible(withHeaders, true);
+                if (withHeaders) {
+                    setBrandColor(headersColor());
+                }
+            }
+
+            @Override
+            public void onHeadersTransitionStop(boolean withHeaders) {
+                if (!withHeaders) {
+                    // The closed panel still covers the left edge and would show as a stripe.
+                    setBrandColor(Color.TRANSPARENT);
+                }
+            }
+        });
+
+        // The rows scroll underneath the hero; cut them off where it ends.
+        int rowsTop = getResources().getDimensionPixelSize(R.dimen.home_rows_clip_top);
+        view.findViewById(androidx.leanback.R.id.browse_container_dock).addOnLayoutChangeListener(
+                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+                        v.setClipBounds(new Rect(0, rowsTop, right - left, bottom - top)));
     }
 
     /**
@@ -335,7 +369,8 @@ public class MainFragment extends BrowseSupportFragment
         }
 
         int nextPage = Math.max(row.getPage(), responsePage + 1);
-        boolean canRequestMore = totalPages <= 0 || responsePage < totalPages;
+        boolean canRequestMore = responsePage < TheMovieDbAPI.MAX_PAGE
+                && (totalPages <= 0 || responsePage < totalPages);
         row.setPage(nextPage);
         row.setLoading(false);
         row.setExhausted(!canRequestMore);
@@ -404,12 +439,7 @@ public class MainFragment extends BrowseSupportFragment
             path = ((TvShow) item).getBackdropPath();
         }
 
-        if (path != null) {
-            glideBackgroundManager.loadImage(HttpClientModule.BACKDROP_URL + path);
-        } else {
-            glideBackgroundManager.setBackground(
-                    ContextCompat.getDrawable(requireActivity(), R.drawable.material_bg));
-        }
+        glideBackgroundManager.loadImage(ImageUrls.backdrop(path));
     }
 
     @Override
@@ -452,6 +482,7 @@ public class MainFragment extends BrowseSupportFragment
     @Override
     public void onDestroyView() {
         presenter.detachView();
+        glideBackgroundManager.release();
         super.onDestroyView();
     }
 
@@ -459,6 +490,7 @@ public class MainFragment extends BrowseSupportFragment
     public void onItemSelected(Presenter.ViewHolder itemVH, Object item,
                                RowPresenter.ViewHolder rowVH, Row row) {
         selectedItem = item;
+        heroPanel.show(item);
         updateBackground(item);
         maybeLoadMore(row, item);
     }
@@ -488,36 +520,6 @@ public class MainFragment extends BrowseSupportFragment
     @Override
     public void onItemClicked(Presenter.ViewHolder itemVH, Object item,
                               RowPresenter.ViewHolder rowVH, Row row) {
-        if (item instanceof UiStateItem.Error || item instanceof UiStateItem.Retry) {
-            return;
-        }
-        if (item instanceof Movie) {
-            Movie movie = (Movie) item;
-            Intent intent = MediaDetailActivity.newMovieIntent(requireActivity(), movie);
-
-            if (itemVH.view instanceof MovieCardView) {
-                Bundle bundle = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                        requireActivity(),
-                        ((MovieCardView) itemVH.view).getPosterIV(),
-                        DetailFragment.TRANSITION_NAME).toBundle();
-                requireActivity().startActivity(intent, bundle);
-            } else {
-                startActivity(intent);
-            }
-
-        } else if (item instanceof TvShow) {
-            TvShow tvShow = (TvShow) item;
-            Intent intent = MediaDetailActivity.newTvIntent(requireActivity(), tvShow);
-
-            if (itemVH.view instanceof TvShowCardView) {
-                Bundle bundle = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                        requireActivity(),
-                        ((TvShowCardView) itemVH.view).getPosterIV(),
-                        TvDetailFragment.TRANSITION_NAME).toBundle();
-                requireActivity().startActivity(intent, bundle);
-            } else {
-                startActivity(intent);
-            }
-        }
+        MediaNavigator.open(requireActivity(), itemVH, item);
     }
 }

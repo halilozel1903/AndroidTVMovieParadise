@@ -11,15 +11,27 @@
     <string name="press_back_again_to_exit">Çıkmak için tekrar geri tuşuna basın</string>
 
     <!-- Detail -->
-    <string name="overview_label">Özet</string>
     <string name="watch_providers_label">Nerede izlenir?</string>
     <string name="cast_label">Oyuncular</string>
     <string name="genres_label">Türler</string>
     <string name="recommendations_label">Öneriler</string>
     <string name="movies_label">Filmler</string>
     <string name="series_label">Diziler</string>
-    <string name="watch_trailer">FRAGMANI İZLE</string>
-    <string name="biography_label">Biyografi</string>
+    <string name="watch_trailer">Fragmanı izle</string>
+    <string name="director_format">Yönetmen: %1$s</string>
+    <string name="type_movie">Film</string>
+    <string name="type_series">Dizi</string>
+    <string name="runtime_minutes">%1$d dk</string>
+    <string name="runtime_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="runtime_per_episode">Bölüm başına %1$d dk</string>
+    <plurals name="seasons">
+        <item quantity="one">%1$d sezon</item>
+        <item quantity="other">%1$d sezon</item>
+    </plurals>
+    <plurals name="episodes">
+        <item quantity="one">%1$d bölüm</item>
+        <item quantity="other">%1$d bölüm</item>
+    </plurals>
     <string name="poster_content_description">Afiş</string>
 
     <!-- Loading, empty and error states -->
@@ -31,9 +43,11 @@
 
     <!-- Search -->
     <string name="search_results_label">Arama Sonuçları</string>
-    <string name="search_title">Film Ara</string>
+    <!-- Leanback bundan "%s araması yapın" ipucunu oluşturur. -->
+    <string name="search_title">Film veya dizi</string>
 
     <!-- Trailer player -->
+    <string name="player_no_app">Bu fragmanı açabilecek bir uygulama yok</string>
     <string name="player_error">Fragman yüklenemedi</string>
     <string name="player_loading">Fragman yükleniyor…</string>
     <string name="player_go_back">Geri Dön</string>

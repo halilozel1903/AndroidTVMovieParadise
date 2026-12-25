@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@id/details_overview_image"
+    android:layout_width="@dimen/details_poster_width"
+    android:layout_height="@dimen/details_poster_height"
+    android:layout_marginStart="@dimen/details_margin_start"
+    android:layout_marginTop="@dimen/lb_details_v2_align_pos_for_actions"
+    android:background="@drawable/poster_outline"
+    android:contentDescription="@string/poster_content_description"
+    android:scaleType="centerCrop" />

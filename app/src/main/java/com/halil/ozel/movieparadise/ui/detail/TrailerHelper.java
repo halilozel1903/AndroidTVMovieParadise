@@ -9,14 +9,12 @@ import com.halil.ozel.movieparadise.data.models.Video;
 import com.halil.ozel.movieparadise.data.models.VideoResponse;
 import com.halil.ozel.movieparadise.ui.player.PlayerActivity;
 
-import java.util.List;
+import java.util.Comparator;
 import java.util.Locale;
 
 public final class TrailerHelper {
 
     public static final String EXTRA_VIDEO_ID = "videoId";
-    public static final int ACTION_TRAILER = 0;
-    public static final int ACTION_RETRY_DETAILS = 1;
 
     private TrailerHelper() {
     }
@@ -26,15 +24,14 @@ public final class TrailerHelper {
         if (response == null || response.getResults() == null || response.getResults().isEmpty()) {
             return null;
         }
-        List<Video> videos = response.getResults();
-        String id = findVideoKey(videos, "official");
-        if (id == null) {
-            id = findVideoKey(videos, "trailer");
-        }
-        if (id == null) {
-            id = findVideoKeyByType(videos, "trailer");
-        }
-        return id;
+        // The type is reliable; names also match things like "Official Clip" or "Trailer Reaction".
+        return response.getResults().stream()
+                .filter(TrailerHelper::isYoutubeVideo)
+                .filter(video -> trailerScore(video) > 0)
+                // max() keeps the last of equal videos, min() the first: TMDB lists the best first.
+                .min(Comparator.comparingInt(video -> -trailerScore(video)))
+                .map(Video::getKey)
+                .orElse(null);
     }
 
     public static Intent createPlayerIntent(Context context, String videoId) {
@@ -43,26 +40,15 @@ public final class TrailerHelper {
         return intent;
     }
 
-    @Nullable
-    private static String findVideoKey(List<Video> videos, String keyword) {
-        return videos.stream()
-                .filter(v -> isYoutubeVideo(v)
-                        && v.getName() != null
-                        && v.getName().toLowerCase(Locale.ROOT).contains(keyword))
-                .map(Video::getKey)
-                .findFirst()
-                .orElse(null);
+    private static int trailerScore(Video video) {
+        if (containsIgnoreCase(video.getType(), "trailer")) {
+            return containsIgnoreCase(video.getName(), "official") ? 3 : 2;
+        }
+        return containsIgnoreCase(video.getName(), "trailer") ? 1 : 0;
     }
 
-    @Nullable
-    private static String findVideoKeyByType(List<Video> videos, String keyword) {
-        return videos.stream()
-                .filter(v -> isYoutubeVideo(v)
-                        && v.getType() != null
-                        && v.getType().toLowerCase(Locale.ROOT).contains(keyword))
-                .map(Video::getKey)
-                .findFirst()
-                .orElse(null);
+    private static boolean containsIgnoreCase(@Nullable String text, String keyword) {
+        return text != null && text.toLowerCase(Locale.ROOT).contains(keyword);
     }
 
     private static boolean isYoutubeVideo(Video video) {

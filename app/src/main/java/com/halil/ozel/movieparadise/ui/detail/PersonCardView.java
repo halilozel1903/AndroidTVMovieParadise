@@ -7,7 +7,8 @@ import android.widget.TextView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.halil.ozel.movieparadise.R;
-import com.halil.ozel.movieparadise.dagger.modules.HttpClientModule;
+import com.halil.ozel.movieparadise.data.api.ImageUrls;
+import com.halil.ozel.movieparadise.ui.common.MediaText;
 import com.halil.ozel.movieparadise.data.models.CastMember;
 import com.halil.ozel.movieparadise.ui.base.BindableCardView;
 import com.halil.ozel.movieparadise.ui.base.GlideUtils;
@@ -27,21 +28,15 @@ public class PersonCardView extends BindableCardView<CastMember> {
 
     @Override
     protected void bind(CastMember castMember) {
-        String profilePath = castMember.getProfilePath();
-        Object posterModel = profilePath == null || profilePath.isEmpty()
-                ? R.drawable.popcorn
-                : HttpClientModule.PROFILE_URL + profilePath;
-
         Glide.with(getContext())
-                .load(posterModel)
+                .load(ImageUrls.profile(castMember.getProfilePath()))
                 .diskCacheStrategy(DiskCacheStrategy.ALL)
-                .placeholder(R.drawable.popcorn)
-                .error(R.drawable.popcorn)
-                .fitCenter()
+                .placeholder(R.drawable.poster_placeholder)
+                .error(R.drawable.poster_placeholder)
                 .into(posterImageView);
 
         titleTextView.setText(castMember.getName());
-        subtitleTextView.setText(castMember.getCharacter());
+        MediaText.setTextOrGone(subtitleTextView, castMember.getCharacter());
     }
 
     void unbind() {

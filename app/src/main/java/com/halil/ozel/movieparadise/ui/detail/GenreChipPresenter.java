@@ -5,7 +5,6 @@ import android.util.TypedValue;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import androidx.annotation.Nullable;
 import androidx.leanback.widget.Presenter;
 
 import com.halil.ozel.movieparadise.R;
@@ -13,13 +12,6 @@ import com.halil.ozel.movieparadise.data.models.Genre;
 import com.halil.ozel.movieparadise.ui.base.TvFocusHelper;
 
 public class GenreChipPresenter extends Presenter {
-
-    @Nullable
-    private final DetailDescriptionPresenter.OnGenreClickListener genreClickListener;
-
-    public GenreChipPresenter(@Nullable DetailDescriptionPresenter.OnGenreClickListener genreClickListener) {
-        this.genreClickListener = genreClickListener;
-    }
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
@@ -38,18 +30,11 @@ public class GenreChipPresenter extends Presenter {
 
     @Override
     public void onBindViewHolder(ViewHolder viewHolder, Object item) {
-        Genre genre = (Genre) item;
-        TextView chip = (TextView) viewHolder.view;
-        chip.setText(genre.getName());
-        if (genreClickListener != null) {
-            chip.setOnClickListener(v -> genreClickListener.onGenreClicked(genre));
-        } else {
-            chip.setOnClickListener(null);
-        }
+        ((TextView) viewHolder.view).setText(((Genre) item).getName());
     }
 
     @Override
     public void onUnbindViewHolder(ViewHolder viewHolder) {
-        viewHolder.view.setOnClickListener(null);
+        // Nothing to release; clicks are handled by the row listener.
     }
 }

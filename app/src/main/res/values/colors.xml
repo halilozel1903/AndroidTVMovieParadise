@@ -5,14 +5,20 @@
     <color name="accent_color">#00E0A4</color>
     <!-- Overrides Leanback's default cyan focus colour with a neutral white glow. -->
     <color name="lb_default_brand_color" tools:override="true" tools:ignore="UnusedResources">#F2F4F8</color>
+    <!-- Leanback's search field, on the dark background of lb_in_app_search_bg. -->
+    <color name="lb_search_bar_text" tools:override="true" tools:ignore="UnusedResources">#FFFFFF</color>
+    <color name="lb_search_bar_text_speech_mode" tools:override="true" tools:ignore="UnusedResources">#FFFFFF</color>
+    <color name="lb_search_bar_hint" tools:override="true" tools:ignore="UnusedResources">#99FFFFFF</color>
+    <color name="lb_search_bar_hint_speech_mode" tools:override="true" tools:ignore="UnusedResources">#99FFFFFF</color>
     <color name="focus_ring">#F2F4F8</color>
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
     <color name="card_scrim_start">#00000000</color>
     <color name="card_scrim_end">#F5080B12</color>
+    <color name="surface">#1A2130</color>
     <color name="details_surface">#EA141A24</color>
     <color name="details_surface_stroke">#33FFFFFF</color>
     <color name="genre_chip_background">#CC111820</color>
     <color name="text_secondary">#CCFFFFFF</color>
-    <color name="rating_gold">#FFD700</color>
+    <color name="rating_gold">#FFC94D</color>
 </resources>

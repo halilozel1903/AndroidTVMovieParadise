@@ -9,7 +9,7 @@ import androidx.leanback.widget.Presenter;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.halil.ozel.movieparadise.R;
-import com.halil.ozel.movieparadise.dagger.modules.HttpClientModule;
+import com.halil.ozel.movieparadise.data.api.ImageUrls;
 import com.halil.ozel.movieparadise.data.models.WatchProvider;
 import com.halil.ozel.movieparadise.ui.base.GlideUtils;
 import com.halil.ozel.movieparadise.ui.base.TvFocusHelper;
@@ -47,7 +47,7 @@ public class WatchProviderChipPresenter extends Presenter {
         ImageView icon = container.findViewById(R.id.provider_icon);
         container.setContentDescription(provider.getProviderName());
         Glide.with(icon.getContext())
-                .load(HttpClientModule.PROVIDER_LOGO_URL + provider.getLogoPath())
+                .load(ImageUrls.providerLogo(provider.getLogoPath()))
                 .diskCacheStrategy(DiskCacheStrategy.ALL)
                 .into(icon);
     }

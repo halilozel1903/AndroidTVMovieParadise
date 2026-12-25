@@ -5,7 +5,8 @@ import androidx.leanback.widget.ListRowPresenter;
 import androidx.leanback.widget.VerticalGridPresenter;
 
 /**
- * Google TV focus guidance: built-in Leanback highlight with a subtle zoom (1.05x) and glow.
+ * Google TV focus guidance: built-in Leanback highlight with a subtle zoom (1.06x);
+ * the cards add their own focus ring.
  */
 public final class TvRows {
 
@@ -13,15 +14,22 @@ public final class TvRows {
     }
 
     public static ListRowPresenter listRowPresenter() {
-        return new ListRowPresenter(FocusHighlight.ZOOM_FACTOR_SMALL);
+        return rowPresenter(FocusHighlight.ZOOM_FACTOR_XSMALL);
     }
 
     /** Small chip/icon rows: outline only, no zoom (avoids flicker). */
     public static ListRowPresenter tagRowPresenter() {
-        return new ListRowPresenter(FocusHighlight.ZOOM_FACTOR_NONE);
+        return rowPresenter(FocusHighlight.ZOOM_FACTOR_NONE);
+    }
+
+    private static ListRowPresenter rowPresenter(int zoomFactor) {
+        ListRowPresenter presenter = new ListRowPresenter(zoomFactor);
+        // Leanback dims unselected rows with a rectangle, which shows around rounded cards.
+        presenter.setSelectEffectEnabled(false);
+        return presenter;
     }
 
     public static VerticalGridPresenter verticalGridPresenter() {
-        return new VerticalGridPresenter(FocusHighlight.ZOOM_FACTOR_SMALL);
+        return new VerticalGridPresenter(FocusHighlight.ZOOM_FACTOR_XSMALL, false);
     }
 }

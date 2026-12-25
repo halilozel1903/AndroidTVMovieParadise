@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="@dimen/hero_width"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/details_margin_start"
+    android:layout_marginTop="@dimen/hero_margin_top"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/hero_title"
+        style="@style/Text.Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        tools:text="Movie Title" />
+
+    <TextView
+        android:id="@+id/hero_meta"
+        style="@style/Text.Meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        tools:text="★ 8.4   •   2015   •   Movie" />
+
+    <TextView
+        android:id="@+id/hero_overview"
+        style="@style/Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:maxLines="3"
+        tools:text="Overview" />
+
+</LinearLayout>

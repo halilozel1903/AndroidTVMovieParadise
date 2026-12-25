@@ -1,13 +1,11 @@
 package com.halil.ozel.movieparadise.ui.search;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.app.ActivityOptionsCompat;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ListRow;
@@ -21,15 +19,13 @@ import androidx.leanback.widget.RowPresenter;
 import com.halil.ozel.movieparadise.App;
 import com.halil.ozel.movieparadise.R;
 import com.halil.ozel.movieparadise.data.models.Movie;
-import com.halil.ozel.movieparadise.ui.common.RowLoadingHelper;
+import com.halil.ozel.movieparadise.data.models.TvShow;
 import com.halil.ozel.movieparadise.ui.base.TvRows;
-import com.halil.ozel.movieparadise.ui.common.UiStateItem;
-import com.halil.ozel.movieparadise.ui.detail.DetailFragment;
-import com.halil.ozel.movieparadise.ui.detail.MediaDetailActivity;
-import com.halil.ozel.movieparadise.ui.movie.MovieCardView;
+import com.halil.ozel.movieparadise.ui.common.MediaNavigator;
+import com.halil.ozel.movieparadise.ui.common.RowLoadingHelper;
 import com.halil.ozel.movieparadise.ui.movie.MoviePresenter;
+import com.halil.ozel.movieparadise.ui.tv.TvShowPresenter;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -49,7 +45,14 @@ public class SearchFragment extends androidx.leanback.app.SearchSupportFragment
 
     private ArrayObjectAdapter rowsAdapter;
     private final RowLoadingHelper rowLoadingHelper = new RowLoadingHelper();
-    private ArrayObjectAdapter resultsAdapter;
+    /** Holds the skeletons and the empty or error card; replaced by the result rows. */
+    private final ArrayObjectAdapter statusAdapter = new ArrayObjectAdapter(
+            rowLoadingHelper.createSelector(new MoviePresenter(), Movie.class));
+    private final ArrayObjectAdapter moviesAdapter = new ArrayObjectAdapter(new MoviePresenter());
+    private final ArrayObjectAdapter showsAdapter = new ArrayObjectAdapter(new TvShowPresenter());
+    private ListRow statusRow;
+    private ListRow moviesRow;
+    private ListRow showsRow;
     private String pendingQuery;
     private String currentQuery = "";
 
@@ -68,10 +71,10 @@ public class SearchFragment extends androidx.leanback.app.SearchSupportFragment
         App.instance().appComponent().inject(this);
         presenter.attachView(this);
 
-        resultsAdapter = new ArrayObjectAdapter(
-                rowLoadingHelper.createSelector(new MoviePresenter(), Movie.class));
         rowsAdapter = new ArrayObjectAdapter(TvRows.listRowPresenter());
-        rowsAdapter.add(new ListRow(new HeaderItem(0, getString(R.string.search_results_label)), resultsAdapter));
+        statusRow = new ListRow(new HeaderItem(0, getString(R.string.search_results_label)), statusAdapter);
+        moviesRow = new ListRow(new HeaderItem(1, getString(R.string.movies_label)), moviesAdapter);
+        showsRow = new ListRow(new HeaderItem(2, getString(R.string.series_label)), showsAdapter);
 
         setSearchResultProvider(this);
         setOnItemViewClickedListener(this);
@@ -108,50 +111,52 @@ public class SearchFragment extends androidx.leanback.app.SearchSupportFragment
 
     @Override
     public void onSearchStarted() {
-        rowLoadingHelper.clearState(resultsAdapter);
-        rowLoadingHelper.showInitialLoading(resultsAdapter, SEARCH_SKELETON_COUNT);
+        showStatusRow();
+        rowLoadingHelper.showInitialLoading(statusAdapter, SEARCH_SKELETON_COUNT);
     }
 
     @Override
     public void clearResults() {
-        resultsAdapter.clear();
-        rowLoadingHelper.clearLoading(resultsAdapter);
-        rowLoadingHelper.clearState(resultsAdapter);
+        rowsAdapter.clear();
+        rowLoadingHelper.clearLoading(statusAdapter);
+        rowLoadingHelper.clearState(statusAdapter);
+        moviesAdapter.clear();
+        showsAdapter.clear();
     }
 
     @Override
-    public void showResults(List<Movie> movies) {
-        rowLoadingHelper.clearLoading(resultsAdapter);
-        rowLoadingHelper.clearState(resultsAdapter);
-        if (movies == null || movies.isEmpty()) {
-            return;
+    public void showResults(List<Movie> movies, List<TvShow> shows) {
+        clearResults();
+        if (!movies.isEmpty()) {
+            moviesAdapter.addAll(0, movies);
+            rowsAdapter.add(moviesRow);
         }
-        List<Movie> filtered = new ArrayList<>();
-        for (Movie movie : movies) {
-            if (movie.getPosterPath() != null) {
-                filtered.add(movie);
-            }
+        if (!shows.isEmpty()) {
+            showsAdapter.addAll(0, shows);
+            rowsAdapter.add(showsRow);
         }
-        if (filtered.isEmpty()) {
-            showEmpty();
-            return;
-        }
-        resultsAdapter.addAll(0, filtered);
     }
 
     @Override
     public void showEmpty() {
-        rowLoadingHelper.clearLoading(resultsAdapter);
-        rowLoadingHelper.showEmpty(resultsAdapter, getString(R.string.empty_search));
+        showStatusRow();
+        rowLoadingHelper.showEmpty(statusAdapter, getString(R.string.empty_search));
     }
 
     @Override
     public void showSearchError(Throwable throwable) {
+        showStatusRow();
         rowLoadingHelper.showError(
-                resultsAdapter,
+                statusAdapter,
                 getString(R.string.error_network),
                 () -> presenter.retryLastSearch());
         Log.e(TAG, "Search error", throwable);
+    }
+
+    private void showStatusRow() {
+        if (rowsAdapter.indexOf(statusRow) < 0) {
+            rowsAdapter.add(statusRow);
+        }
     }
 
     @Override
@@ -171,32 +176,19 @@ public class SearchFragment extends androidx.leanback.app.SearchSupportFragment
     @Override
     public void onItemSelected(Presenter.ViewHolder itemViewHolder, Object item,
                                RowPresenter.ViewHolder rowViewHolder, Row row) {
-        if (!(getActivity() instanceof SearchActivity) || item instanceof UiStateItem.Loading
-                || item instanceof UiStateItem.Error
-                || item instanceof UiStateItem.Retry
-                || item instanceof UiStateItem.Empty) {
+        if (!(getActivity() instanceof SearchActivity activity)) {
             return;
         }
         if (item instanceof Movie movie) {
-            ((SearchActivity) getActivity()).updateBackground(movie.getBackdropPath());
+            activity.updateBackground(movie.getBackdropPath());
+        } else if (item instanceof TvShow show) {
+            activity.updateBackground(show.getBackdropPath());
         }
     }
 
     @Override
     public void onItemClicked(Presenter.ViewHolder viewHolder, Object item,
                               RowPresenter.ViewHolder rowVH, Row row) {
-        if (item instanceof Movie movie) {
-            Intent intent = MediaDetailActivity.newMovieIntent(requireActivity(), movie);
-
-            if (viewHolder.view instanceof MovieCardView) {
-                Bundle bundle = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                        requireActivity(),
-                        ((MovieCardView) viewHolder.view).getPosterIV(),
-                        DetailFragment.TRANSITION_NAME).toBundle();
-                requireActivity().startActivity(intent, bundle);
-            } else {
-                startActivity(intent);
-            }
-        }
+        MediaNavigator.open(requireActivity(), viewHolder, item);
     }
 }

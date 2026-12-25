@@ -1,17 +1,15 @@
 package com.halil.ozel.movieparadise.ui.detail;
 
-import android.content.Intent;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.os.BundleCompat;
 import androidx.leanback.app.DetailsSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.ClassPresenterSelector;
-import androidx.leanback.widget.DetailsOverviewLogoPresenter;
 import androidx.leanback.widget.DetailsOverviewRow;
 import androidx.leanback.widget.FullWidthDetailsOverviewSharedElementHelper;
 import androidx.leanback.widget.HeaderItem;
@@ -27,23 +25,20 @@ import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.halil.ozel.movieparadise.App;
 import com.halil.ozel.movieparadise.R;
-import com.halil.ozel.movieparadise.dagger.modules.HttpClientModule;
+import com.halil.ozel.movieparadise.data.api.ImageUrls;
+import com.halil.ozel.movieparadise.data.api.OverviewFallback;
 import com.halil.ozel.movieparadise.data.api.TheMovieDbAPI;
 import com.halil.ozel.movieparadise.data.models.CastMember;
 import com.halil.ozel.movieparadise.data.models.Movie;
 import com.halil.ozel.movieparadise.data.models.MovieCreditsResponse;
 import com.halil.ozel.movieparadise.data.models.Person;
+import com.halil.ozel.movieparadise.data.models.PersonImagesResponse;
 import com.halil.ozel.movieparadise.data.models.TvCreditsResponse;
 import com.halil.ozel.movieparadise.data.models.TvShow;
-import com.halil.ozel.movieparadise.data.models.PersonImagesResponse;
-import com.halil.ozel.movieparadise.ui.movie.MovieCardView;
 import com.halil.ozel.movieparadise.ui.base.TvRows;
+import com.halil.ozel.movieparadise.ui.common.MediaNavigator;
 import com.halil.ozel.movieparadise.ui.movie.MoviePresenter;
-import com.halil.ozel.movieparadise.ui.tv.TvDetailFragment;
-import com.halil.ozel.movieparadise.ui.tv.TvShowCardView;
 import com.halil.ozel.movieparadise.ui.tv.TvShowPresenter;
-
-import android.graphics.drawable.Drawable;
 
 import javax.inject.Inject;
 
@@ -60,7 +55,7 @@ public class PersonDetailFragment extends DetailsSupportFragment implements OnIt
 
     private CastMember castMember;
     private ArrayObjectAdapter adapter;
-    private CustomDetailPresenter presenter;
+    private final DetailActions actions = new DetailActions();
     private DetailsOverviewRow detailsRow;
     private ListRow movieRow;
     private ListRow tvRow;
@@ -73,6 +68,11 @@ public class PersonDetailFragment extends DetailsSupportFragment implements OnIt
         public void onResourceReady(@NonNull Drawable resource,
                                     @Nullable Transition<? super Drawable> transition) {
             detailsRow.setImageDrawable(resource);
+        }
+
+        @Override
+        public void onLoadFailed(@Nullable Drawable errorDrawable) {
+            detailsRow.setImageDrawable(errorDrawable);
         }
 
         @Override
@@ -108,13 +108,28 @@ public class PersonDetailFragment extends DetailsSupportFragment implements OnIt
 
         setupAdapter();
         setupDetailsRow();
-        fetchPersonImages();
+        movieRow = new ListRow(new HeaderItem(1, getString(R.string.movies_label)), movieAdapter);
+        tvRow = new ListRow(new HeaderItem(2, getString(R.string.series_label)), tvAdapter);
         setOnItemViewClickedListener(this);
+        loadAll();
+    }
+
+    private void loadAll() {
+        fetchPersonDetails();
+        fetchPersonImages();
+        fetchMovieCredits();
+        fetchTvCredits();
     }
 
     private void setupAdapter() {
-        presenter = new CustomDetailPresenter(
-                new PersonDetailDescriptionPresenter(), new DetailsOverviewLogoPresenter());
+        CustomDetailPresenter presenter =
+                new CustomDetailPresenter(new PersonDetailDescriptionPresenter());
+        presenter.setOnActionClickedListener(action -> {
+            if (action.getId() == DetailActions.RETRY) {
+                actions.setRetryVisible(requireContext(), false);
+                loadAll();
+            }
+        });
 
         FullWidthDetailsOverviewSharedElementHelper helper = new FullWidthDetailsOverviewSharedElementHelper();
         helper.setSharedElementEnterTransition(getActivity(), DetailFragment.TRANSITION_NAME);
@@ -129,52 +144,36 @@ public class PersonDetailFragment extends DetailsSupportFragment implements OnIt
     }
 
     private void setupDetailsRow() {
-        detailsRow = new DetailsOverviewRow(new Person());
+        detailsRow = new DetailsOverviewRow(new Person(castMember.getName()));
+        detailsRow.setActionsAdapter(actions.getAdapter());
         adapter.add(detailsRow);
-        if (castMember.getProfilePath() != null) {
-            loadPortraitImage(castMember.getProfilePath());
-        }
-        fetchPersonDetails();
-    }
-
-    private void setupMovieRow() {
-        movieRow = new ListRow(new HeaderItem(1, getString(R.string.movies_label)), movieAdapter);
-    }
-
-    private void setupTvRow() {
-        tvRow = new ListRow(new HeaderItem(2, getString(R.string.series_label)), tvAdapter);
+        loadPortraitImage(castMember.getProfilePath());
     }
 
     private void fetchPersonDetails() {
-        disposables.add(theMovieDbAPI.getPerson(String.valueOf(castMember.getId()))
+        disposables.add(OverviewFallback.person(theMovieDbAPI, String.valueOf(castMember.getId()))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::bindPersonDetails, e -> Log.e(TAG, "fetchPersonDetails error", e)));
+                .subscribe(detailsRow::setItem, e -> onLoadError("fetchPersonDetails", e)));
     }
 
     private void fetchMovieCredits() {
         disposables.add(theMovieDbAPI.getPersonMovieCredits(String.valueOf(castMember.getId()))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::bindMovieCredits, e -> Log.e(TAG, "fetchMovieCredits error", e)));
+                .subscribe(this::bindMovieCredits, e -> onLoadError("fetchMovieCredits", e)));
     }
 
-    private void bindPersonDetails(Person p) {
-        detailsRow.setItem(p);
-        setupMovieRow();
-        setupTvRow();
-        fetchMovieCredits();
-        fetchTvCredits();
+    private void onLoadError(String source, Throwable error) {
+        Log.e(TAG, source + " error", error);
+        actions.setRetryVisible(requireContext(), true);
     }
 
     private void bindMovieCredits(MovieCreditsResponse response) {
         movieAdapter.clear();
-        if (response != null && response.getCast() != null) {
-            for (Movie movie : response.getCast()) {
-                if (movie != null && movie.getPosterPath() != null) {
-                    movieAdapter.add(movie);
-                }
-            }
+        if (response != null) {
+            movieAdapter.addAll(0, PersonCredits.bestKnownFirst(response.getCast(),
+                    Movie::getId, Movie::getPosterPath, Movie::getVoteCount));
         }
         updateCreditRow(movieRow, movieAdapter);
     }
@@ -183,17 +182,14 @@ public class PersonDetailFragment extends DetailsSupportFragment implements OnIt
         disposables.add(theMovieDbAPI.getPersonTvCredits(String.valueOf(castMember.getId()))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::bindTvCredits, e -> Log.e(TAG, "fetchTvCredits error", e)));
+                .subscribe(this::bindTvCredits, e -> onLoadError("fetchTvCredits", e)));
     }
 
     private void bindTvCredits(TvCreditsResponse response) {
         tvAdapter.clear();
-        if (response != null && response.getCast() != null) {
-            for (TvShow show : response.getCast()) {
-                if (show != null && show.getPosterPath() != null) {
-                    tvAdapter.add(show);
-                }
-            }
+        if (response != null) {
+            tvAdapter.addAll(0, PersonCredits.bestKnownFirst(response.getCast(),
+                    TvShow::getId, TvShow::getPosterPath, TvShow::getVoteCount));
         }
         updateCreditRow(tvRow, tvAdapter);
     }
@@ -204,7 +200,8 @@ public class PersonDetailFragment extends DetailsSupportFragment implements OnIt
             return;
         }
         if (adapter.indexOf(row) < 0) {
-            adapter.add(row);
+            // Movies go right below the header, whichever request finishes first.
+            adapter.add(row == movieRow ? 1 : adapter.size(), row);
         }
     }
 
@@ -239,51 +236,17 @@ public class PersonDetailFragment extends DetailsSupportFragment implements OnIt
     }
 
     private void loadPortraitImage(String profilePath) {
-        loadImage(HttpClientModule.PROFILE_URL + profilePath);
-    }
-
-    private void loadImage(String url) {
-        if (url == null || url.isEmpty()) {
-            return;
-        }
         Glide.with(requireActivity())
-                .load(url)
+                .load(ImageUrls.profile(profilePath))
                 .diskCacheStrategy(DiskCacheStrategy.ALL)
-                .placeholder(R.drawable.popcorn)
-                .fitCenter()
+                .error(R.drawable.poster_placeholder)
                 .into(mGlideTarget);
     }
 
     @Override
     public void onItemClicked(Presenter.ViewHolder itemVH, Object item,
                               RowPresenter.ViewHolder rowVH, Row row) {
-        if (item instanceof Movie) {
-            Movie movie = (Movie) item;
-            Intent intent = MediaDetailActivity.newMovieIntent(requireActivity(), movie);
-
-            if (itemVH.view instanceof MovieCardView) {
-                Bundle bundle = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                        requireActivity(),
-                        ((MovieCardView) itemVH.view).getPosterIV(),
-                        DetailFragment.TRANSITION_NAME).toBundle();
-                requireActivity().startActivity(intent, bundle);
-            } else {
-                startActivity(intent);
-            }
-        } else if (item instanceof TvShow) {
-            TvShow tvShow = (TvShow) item;
-            Intent intent = MediaDetailActivity.newTvIntent(requireActivity(), tvShow);
-
-            if (itemVH.view instanceof TvShowCardView) {
-                Bundle bundle = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                        requireActivity(),
-                        ((TvShowCardView) itemVH.view).getPosterIV(),
-                        TvDetailFragment.TRANSITION_NAME).toBundle();
-                requireActivity().startActivity(intent, bundle);
-            } else {
-                startActivity(intent);
-            }
-        }
+        MediaNavigator.open(requireActivity(), itemVH, item);
     }
 
     @Override

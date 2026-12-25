@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown behind every screen that has no backdrop. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:centerColor="#0D121D"
+        android:endColor="@color/primary_dark"
+        android:startColor="#1B2538" />
+</shape>

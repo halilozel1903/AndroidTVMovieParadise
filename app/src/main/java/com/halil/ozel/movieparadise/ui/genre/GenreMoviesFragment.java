@@ -1,10 +1,13 @@
 package com.halil.ozel.movieparadise.ui.genre;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
 
-import androidx.core.app.ActivityOptionsCompat;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.os.BundleCompat;
 import androidx.leanback.app.VerticalGridSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
@@ -19,14 +22,16 @@ import com.halil.ozel.movieparadise.App;
 import com.halil.ozel.movieparadise.R;
 import com.halil.ozel.movieparadise.data.models.Genre;
 import com.halil.ozel.movieparadise.data.models.Movie;
-import com.halil.ozel.movieparadise.ui.common.RowLoadingHelper;
+import com.halil.ozel.movieparadise.data.models.TvShow;
 import com.halil.ozel.movieparadise.ui.base.TvRows;
-import com.halil.ozel.movieparadise.ui.detail.DetailFragment;
-import com.halil.ozel.movieparadise.ui.detail.MediaDetailActivity;
-import com.halil.ozel.movieparadise.ui.movie.MovieCardView;
+import com.halil.ozel.movieparadise.ui.common.MediaNavigator;
+import com.halil.ozel.movieparadise.ui.common.RowLoadingHelper;
 import com.halil.ozel.movieparadise.ui.movie.MoviePresenter;
+import com.halil.ozel.movieparadise.ui.tv.TvShowPresenter;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.inject.Inject;
 
@@ -35,6 +40,7 @@ public class GenreMoviesFragment extends VerticalGridSupportFragment
 
     private static final String TAG = "GenreMoviesFragment";
     private static final String ARG_GENRE = "arg_genre";
+    private static final String ARG_TV_SHOWS = "arg_tv_shows";
     private static final int GRID_COLUMNS = 5;
     private static final int LOAD_MORE_THRESHOLD = 8;
     private static final int GRID_SKELETON_COUNT = 10;
@@ -43,12 +49,15 @@ public class GenreMoviesFragment extends VerticalGridSupportFragment
     GenreMoviesPresenter presenter;
 
     private Genre genre;
-    private ArrayObjectAdapter moviesAdapter;
+    private boolean tvShows;
+    private ArrayObjectAdapter itemsAdapter;
+    private final Set<String> shownIds = new HashSet<>();
     private final RowLoadingHelper rowLoadingHelper = new RowLoadingHelper();
 
-    public static GenreMoviesFragment newInstance(Genre genre) {
+    public static GenreMoviesFragment newInstance(Genre genre, boolean tvShows) {
         Bundle args = new Bundle();
         args.putParcelable(ARG_GENRE, genre);
+        args.putBoolean(ARG_TV_SHOWS, tvShows);
         GenreMoviesFragment fragment = new GenreMoviesFragment();
         fragment.setArguments(args);
         return fragment;
@@ -68,9 +77,23 @@ public class GenreMoviesFragment extends VerticalGridSupportFragment
             throw new IllegalArgumentException("A genre is necessary for GenreMoviesFragment");
         }
 
-        setTitle(genre.getName());
+        tvShows = getArguments().getBoolean(ARG_TV_SHOWS);
+
+        setTitle(getString(R.string.genre_grid_title, genre.getName(),
+                getString(tvShows ? R.string.series_label : R.string.movies_label)));
         setupGrid();
-        presenter.loadMoviesByGenre(genre.getId());
+        presenter.loadNextPage(genre.getId(), tvShows);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        // Leanback puts titles at the end; there is no search button here to make room for.
+        View title = view.findViewById(androidx.leanback.R.id.title_text);
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) title.getLayoutParams();
+        params.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+        params.setMarginStart(getResources().getDimensionPixelSize(R.dimen.grid_title_margin_start));
+        title.setLayoutParams(params);
     }
 
     private void setupGrid() {
@@ -78,9 +101,11 @@ public class GenreMoviesFragment extends VerticalGridSupportFragment
         gridPresenter.setNumberOfColumns(GRID_COLUMNS);
         setGridPresenter(gridPresenter);
 
-        moviesAdapter = new ArrayObjectAdapter(
-                rowLoadingHelper.createSelector(new MoviePresenter(), Movie.class));
-        setAdapter(moviesAdapter);
+        itemsAdapter = new ArrayObjectAdapter(
+                tvShows
+                        ? rowLoadingHelper.createSelector(new TvShowPresenter(), TvShow.class)
+                        : rowLoadingHelper.createSelector(new MoviePresenter(), Movie.class));
+        setAdapter(itemsAdapter);
         setOnItemViewClickedListener(this);
         setOnItemViewSelectedListener(this);
     }
@@ -88,68 +113,69 @@ public class GenreMoviesFragment extends VerticalGridSupportFragment
     @Override
     public void onLoadStarted(boolean isFirstPage) {
         if (isFirstPage) {
-            rowLoadingHelper.showInitialLoading(moviesAdapter, GRID_SKELETON_COUNT);
+            rowLoadingHelper.showInitialLoading(itemsAdapter, GRID_SKELETON_COUNT);
         } else {
-            rowLoadingHelper.showPaginationLoading(moviesAdapter, RowLoadingHelper.PAGINATION_SKELETON_COUNT);
+            rowLoadingHelper.showPaginationLoading(itemsAdapter, RowLoadingHelper.PAGINATION_SKELETON_COUNT);
         }
     }
 
     @Override
-    public void showMovies(List<Movie> movies) {
-        rowLoadingHelper.clearLoading(moviesAdapter);
-        rowLoadingHelper.clearState(moviesAdapter);
-        if (movies == null || movies.isEmpty()) {
-            return;
-        }
-        for (Movie movie : movies) {
-            if (movie.getPosterPath() != null) {
-                moviesAdapter.add(movie);
+    public void showItems(List<?> items) {
+        rowLoadingHelper.clearLoading(itemsAdapter);
+        rowLoadingHelper.clearState(itemsAdapter);
+        for (Object item : items) {
+            // Popularity shifts between two page requests, so a title can come back twice.
+            if (hasPoster(item) && shownIds.add(idOf(item))) {
+                itemsAdapter.add(item);
             }
         }
     }
 
+    private static boolean hasPoster(Object item) {
+        return item instanceof Movie ? ((Movie) item).getPosterPath() != null
+                : item instanceof TvShow && ((TvShow) item).getPosterPath() != null;
+    }
+
+    private static String idOf(Object item) {
+        return item instanceof Movie ? ((Movie) item).getId() : ((TvShow) item).getId();
+    }
+
     @Override
     public void showEmpty() {
-        rowLoadingHelper.clearLoading(moviesAdapter);
-        rowLoadingHelper.showEmpty(moviesAdapter, getString(R.string.empty_genre));
+        rowLoadingHelper.clearLoading(itemsAdapter);
+        rowLoadingHelper.showEmpty(itemsAdapter, getString(R.string.empty_genre));
     }
 
     @Override
     public void showLoadError(Throwable throwable) {
         rowLoadingHelper.showError(
-                moviesAdapter,
+                itemsAdapter,
                 getString(R.string.error_network),
-                () -> presenter.retry(genre.getId()));
+                () -> presenter.loadNextPage(genre.getId(), tvShows));
         Log.e(TAG, "fetchMoviesByGenre error", throwable);
     }
 
     @Override
     public void onItemSelected(Presenter.ViewHolder itemVH, Object item,
                                RowPresenter.ViewHolder rowVH, Row row) {
-        if (item instanceof Movie
-                && moviesAdapter.indexOf(item) >= rowLoadingHelper.getContentSize(moviesAdapter) - LOAD_MORE_THRESHOLD
+        boolean isMovie = item instanceof Movie;
+        if (!isMovie && !(item instanceof TvShow)) {
+            return;
+        }
+        if (getActivity() instanceof GenreMoviesActivity) {
+            ((GenreMoviesActivity) getActivity()).updateBackground(isMovie
+                    ? ((Movie) item).getBackdropPath() : ((TvShow) item).getBackdropPath());
+        }
+        if (itemsAdapter.indexOf(item) >= rowLoadingHelper.getContentSize(itemsAdapter) - LOAD_MORE_THRESHOLD
                 && presenter.canLoadMore()) {
-            presenter.loadMoviesByGenre(genre.getId());
+            presenter.loadNextPage(genre.getId(), tvShows);
         }
     }
 
     @Override
     public void onItemClicked(Presenter.ViewHolder itemVH, Object item,
                               RowPresenter.ViewHolder rowVH, Row row) {
-        if (item instanceof Movie) {
-            Movie movie = (Movie) item;
-            Intent intent = MediaDetailActivity.newMovieIntent(requireActivity(), movie);
-
-            if (itemVH.view instanceof MovieCardView) {
-                Bundle bundle = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                        requireActivity(),
-                        ((MovieCardView) itemVH.view).getPosterIV(),
-                        DetailFragment.TRANSITION_NAME).toBundle();
-                requireActivity().startActivity(intent, bundle);
-            } else {
-                startActivity(intent);
-            }
-        }
+        MediaNavigator.open(requireActivity(), itemVH, item);
     }
 
     @Override

@@ -43,7 +43,6 @@ public class MovieDetails {
     @SerializedName("imdb_id")
     private String imdbId;
 
-    private PaletteColors paletteColors;
     private String director;
     private List<WatchProvider> watchProviders;
 
@@ -76,6 +75,10 @@ public class MovieDetails {
 
     public String getOverview() {
         return overview;
+    }
+
+    public void setOverview(String overview) {
+        this.overview = overview;
     }
 
     public boolean isVideo() {
@@ -144,15 +147,6 @@ public class MovieDetails {
 
     public String getImdbId() {
         return imdbId;
-    }
-
-    public PaletteColors getPaletteColors() {
-        return paletteColors;
-    }
-
-    public MovieDetails setPaletteColors(PaletteColors paletteColors) {
-        this.paletteColors = paletteColors;
-        return this;
     }
 
     public String getDirector() {

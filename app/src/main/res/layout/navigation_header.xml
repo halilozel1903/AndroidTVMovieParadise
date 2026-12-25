@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.leanback.widget.RowHeaderView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@id/row_header"
+    style="@style/Widget.Paradise.Header"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/navigation_background"
+    android:drawablePadding="12dp"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:gravity="center_vertical"
+    android:minHeight="40dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="18dp"
+    tools:text="@string/row_now_playing" />

@@ -47,6 +47,13 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric inflates the real layouts.
+            includeAndroidResources = true
+        }
+    }
+
     lint {
         warningsAsErrors = false
         abortOnError = true
@@ -67,7 +74,6 @@ dependencies {
     implementation libs.androidx.cardview
     implementation libs.androidx.core
     implementation libs.androidx.leanback
-    implementation libs.androidx.palette
     implementation libs.androidx.splashscreen
 
     // Network and JSON
@@ -93,4 +99,5 @@ dependencies {
     // Unit tests
     testImplementation libs.junit
     testImplementation libs.okhttp.mockwebserver
+    testImplementation libs.robolectric
 }

@@ -20,10 +20,15 @@ public class App extends Application {
         // Creates Dagger Graph
         applicationComponent = DaggerApplicationComponent.builder()
                 .applicationModule(new ApplicationModule(this))
-                .httpClientModule(new HttpClientModule())
+                .httpClientModule(createHttpClientModule())
                 .build();
 
         applicationComponent.inject(this);
+    }
+
+    /** Tests override this to answer requests without a network. */
+    protected HttpClientModule createHttpClientModule() {
+        return new HttpClientModule();
     }
 
     public static App instance() {
