@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./screenshots/cover.png" alt="Paradise, a movie and series catalogue for Android TV" width="100%">
+<img src="./screenshots/cover.jpg" alt="Paradise, a movie and series catalogue for Android TV" width="100%">
 
 # Paradise
 
@@ -30,15 +30,15 @@ An open-source Android TV app built with AndroidX Leanback and the [TMDB](https:
 
 <div align="center">
 
-<img src="./screenshots/home.png" alt="Home: the focused movie with its story above the rows" width="100%">
+<img src="./screenshots/home.jpg" alt="Home: the focused movie with its story above the rows" width="100%">
 
 | Navigation | Details |
 |:---:|:---:|
-| <img src="./screenshots/navigation.png" alt="Home with the navigation open"> | <img src="./screenshots/detail.png" alt="Movie details with the trailer button"> |
+| <img src="./screenshots/navigation.jpg" alt="Home with the navigation open"> | <img src="./screenshots/detail.jpg" alt="Movie details with the trailer button"> |
 | **Cast and recommendations** | **Genre grid** |
-| <img src="./screenshots/detail_cast.png" alt="Cast row of a movie"> | <img src="./screenshots/genre.png" alt="Grid of movies in one genre"> |
+| <img src="./screenshots/detail_cast.jpg" alt="Cast row of a movie"> | <img src="./screenshots/genre.jpg" alt="Grid of movies in one genre"> |
 | **Person** | **Search** |
-| <img src="./screenshots/person.png" alt="Actor page with biography and movies"> | <img src="./screenshots/search.png" alt="Search results with movies and series"> |
+| <img src="./screenshots/person.jpg" alt="Actor page with biography and movies"> | <img src="./screenshots/search.jpg" alt="Search results with movies and series"> |
 
 </div>
 

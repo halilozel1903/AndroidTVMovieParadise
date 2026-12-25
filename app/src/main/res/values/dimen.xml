@@ -36,4 +36,6 @@
     <!-- The navigation pill marks the focus, so the text does not grow as well. -->
     <item name="lb_browse_header_select_scale" format="float" type="dimen" tools:override="true" tools:ignore="UnusedResources">1.0</item>
     <item name="lb_browse_header_unselect_alpha" type="fraction" tools:override="true" tools:ignore="UnusedResources">70%</item>
+    <integer name="lb_search_bar_text_mode_background_alpha" tools:override="true" tools:ignore="UnusedResources">255</integer>
+    <integer name="lb_search_bar_speech_mode_background_alpha" tools:override="true" tools:ignore="UnusedResources">255</integer>
 </resources>

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Captures the README screenshots from an Android TV emulator (1080p) through adb.
+# Needs adb and ImageMagick.
 #
 #   WAIT=20 scripts/capture_screenshots.sh   # slow emulator: more time for pages to load
 #   QUERY=matrix scripts/capture_screenshots.sh
@@ -16,7 +17,11 @@ UP=19; DOWN=20; LEFT=21; RIGHT=22; OK=66; BACK=4
 adb_cmd() { adb -s "$DEVICE" "$@"; }
 keys() { for key in "$@"; do adb_cmd shell input keyevent "$key"; sleep 0.5; done; }
 # Waits for images and animations, then saves the screen.
-shot() { sleep "$WAIT"; adb_cmd exec-out screencap -p > "$OUT_DIR/$1.png"; echo "$1.png"; }
+shot() {
+  sleep "$WAIT"
+  adb_cmd exec-out screencap -p | convert png:- -resize 1600x -quality 86 "$OUT_DIR/$1.jpg"
+  echo "$1.jpg"
+}
 
 launch() {
   adb_cmd shell am force-stop "$PKG"
@@ -37,7 +42,7 @@ keys $DOWN $OK
 shot genre
 keys $BACK
 sleep "$WAIT"
-keys $DOWN $DOWN
+keys $DOWN   # titles with a "Where to Watch" row need one more
 shot detail_cast
 keys $OK
 shot person
@@ -46,8 +51,6 @@ launch
 keys $LEFT $UP $OK
 sleep "$WAIT"
 adb_cmd shell input text "$QUERY"
-shot search_input
-keys $OK
 sleep "$WAIT"
-keys $DOWN
+keys $OK
 shot search
