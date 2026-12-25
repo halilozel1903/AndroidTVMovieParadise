@@ -1,10 +1,13 @@
 package com.halil.ozel.movieparadise.ui.detail;
 
+import android.icu.util.TimeZone;
+
 import com.halil.ozel.movieparadise.data.models.CountryWatchProviders;
 import com.halil.ozel.movieparadise.data.models.WatchProvider;
 import com.halil.ozel.movieparadise.data.models.WatchProvidersResponse;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -30,12 +33,13 @@ public final class WatchProvidersHelper {
     }
 
     private static CountryWatchProviders resolveCountry(Map<String, CountryWatchProviders> results) {
-        // Availability differs per country, so the viewer's own country always wins.
-        CountryWatchProviders local = results.get(Locale.getDefault().getCountry());
-        if (hasProviders(local)) {
-            return local;
-        }
-        for (String region : REGION_FALLBACK) {
+        // Availability differs per country, so the viewer's own country wins. The time zone comes
+        // before the language: a TV in Istanbul set to English (US) should list Turkish services.
+        List<String> regions = new ArrayList<>();
+        regions.add(timeZoneCountry());
+        regions.add(Locale.getDefault().getCountry());
+        regions.addAll(Arrays.asList(REGION_FALLBACK));
+        for (String region : regions) {
             CountryWatchProviders data = results.get(region);
             if (hasProviders(data)) {
                 return data;
@@ -47,6 +51,15 @@ public final class WatchProvidersHelper {
             }
         }
         return null;
+    }
+
+    /** @return the country of the device's time zone; not a country for zones such as UTC */
+    private static String timeZoneCountry() {
+        try {
+            return TimeZone.getRegion(java.util.TimeZone.getDefault().getID());
+        } catch (IllegalArgumentException e) {
+            return "";
+        }
     }
 
     private static boolean hasProviders(CountryWatchProviders data) {
