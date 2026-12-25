@@ -35,17 +35,17 @@ Background reading: [How to develop an Android TV app](https://halilozel1903.med
 
 | Area | Details |
 |------|---------|
-| Home | Eight paginated rows (four movie, four TV) with endless horizontal scrolling and a backdrop that follows the focused title |
+| Home | Eight paginated rows (four movie, four TV) with endless horizontal scrolling; the rating, year, overview and backdrop of the focused title are shown above them |
 | Movies | Now Playing, Top Rated, Popular, Upcoming |
 | TV series | On The Air, Airing Today, Popular, Top Rated |
-| Search | Debounced movie search built on `SearchSupportFragment` |
+| Search | Debounced movie and series search built on `SearchSupportFragment`, with voice input on devices that offer speech recognition |
 | Details | Overview, rating, runtime, director, trailer action, genres, watch providers, cast and recommendations |
-| Genres | Focusable genre chips that open a paginated movie grid |
-| People | Biography, portrait and backdrop images, movie and series filmography |
+| Genres | Focusable genre chips that open a paginated grid of movies or series |
+| People | Biography, portrait and backdrop images, movie and series filmography, best known titles first |
 | Trailers | YouTube embed in a WebView, with a hand-off to the YouTube app when the embed fails |
 | States | Skeleton cards while loading, empty states, and retry cards on network errors |
-| Focus | Leanback focus highlight (1.05× zoom and glow) on cards, outline-only selectors on chips |
-| Localisation | English by default, Turkish (`values-tr`) included |
+| Focus | Leanback focus highlight (1.06× zoom) with a white outline on cards, outline-only selectors on chips |
+| Localisation | English by default, Turkish (`values-tr`) included; TMDB content is requested in the device language and falls back to the English overview |
 
 ## Screenshots
 
@@ -83,13 +83,14 @@ The screenshots are captured from an emulator by [`scripts/capture_screenshots.s
 
 | Layer | Libraries |
 |-------|-----------|
-| UI | AndroidX Leanback, AppCompat, CardView, Palette, Core SplashScreen |
+| UI | AndroidX Leanback, AppCompat, CardView, Core SplashScreen |
 | Networking | Retrofit 3, OkHttp 5, Gson |
 | Async | RxJava 3, RxAndroid |
 | Images | Glide 5 |
 | Dependency injection | Dagger 2 |
 | Playback | WebView (YouTube embed) with an external YouTube intent fallback |
 | Build | Gradle 9.9, Android Gradle Plugin 9.5, version catalog (`gradle/libs.versions.toml`) |
+| Tests | JUnit 4, Robolectric, OkHttp MockWebServer |
 | Language | Java 17 |
 
 Every dependency resolves from Google Maven or Maven Central.
@@ -112,7 +113,7 @@ Leanback fragments    MainFragment · SearchFragment · DetailFragment
 - **Leanback presenters** render rows, cards and chips; `RowLoadingHelper` swaps in skeleton, empty and error items.
 - **Dagger** builds one application-wide graph (`ApplicationComponent`) that provides the HTTP client, the API and the presenters.
 - **RxJava** disposables are released when a view goes away (`BaseRxPresenter`, fragment `onDestroy`).
-- **`ApiKeyInterceptor`** attaches the TMDB key to every request, so API methods never handle it.
+- **`ApiKeyInterceptor`** attaches the TMDB key to every request, so API methods never handle it. **`LanguageInterceptor`** does the same for the device language.
 
 ### Package layout
 
@@ -120,13 +121,13 @@ Leanback fragments    MainFragment · SearchFragment · DetailFragment
 com.halil.ozel.movieparadise
 ├── dagger/          Application component and modules
 ├── data/
-│   ├── api/         Retrofit service and API-key interceptor
+│   ├── api/         Retrofit service, interceptors, image URLs
 │   └── models/      TMDB response models
 └── ui/
-    ├── base/        Base activity, focus helpers, Glide and Palette utilities
-    ├── common/      Loading, empty and error cards
-    ├── main/        Home rows and pagination
-    ├── search/      Movie search
+    ├── base/        Base activity, row and focus helpers, backdrop handling
+    ├── common/      Loading, empty and error cards, shared text and navigation helpers
+    ├── main/        Home hero, rows and pagination
+    ├── search/      Movie and series search
     ├── detail/      Movie detail, cast, tag rows, person detail, trailer lookup
     ├── tv/          TV series detail
     ├── genre/       Genre-filtered grid
@@ -138,7 +139,7 @@ com.halil.ozel.movieparadise
 
 Focus behaviour follows the [Google TV focus guidelines](https://developer.android.com/design/ui/tv/guides/styles/focus-system):
 
-- Poster cards use Leanback's `FocusHighlight.ZOOM_FACTOR_SMALL` with a neutral white glow.
+- Poster cards use Leanback's `FocusHighlight.ZOOM_FACTOR_XSMALL` with a white outline.
 - Genre and provider chips live in a `TagListRow` and use outline-only selector drawables, which avoids zoom flicker on small items.
 - On the home screen, Back first returns to the row headers; a second press within two seconds exits the app.
 
@@ -210,8 +211,8 @@ GitHub Actions runs the debug build, unit tests and lint on every push and pull 
 | `/movie/{list}` | Home rows: now playing, top rated, popular, upcoming |
 | `/tv/{list}` | Home rows: on the air, airing today, popular, top rated |
 | `/movie/{id}`, `/tv/{id}` | Details, credits, videos, recommendations, similar titles, watch providers |
-| `/search/movie` | Search |
-| `/discover/movie` | Genre grid |
+| `/search/movie`, `/search/tv` | Search |
+| `/discover/movie`, `/discover/tv` | Genre grid |
 | `/person/{id}` | Biography, images, movie and TV credits |
 
 API reference: <https://developer.themoviedb.org/docs>

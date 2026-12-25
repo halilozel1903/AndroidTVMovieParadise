@@ -1,6 +1,5 @@
 package com.halil.ozel.movieparadise.ui.genre;
 
-import com.halil.ozel.movieparadise.data.models.Movie;
 
 import java.util.List;
 
@@ -8,7 +7,8 @@ public interface GenreMoviesContract {
 
     interface View {
         void onLoadStarted(boolean isFirstPage);
-        void showMovies(List<Movie> movies);
+        /** @param items movies or TV shows */
+        void showItems(List<?> items);
         void showEmpty();
         void showLoadError(Throwable throwable);
     }
@@ -16,8 +16,7 @@ public interface GenreMoviesContract {
     interface Presenter {
         void attachView(View view);
         void detachView();
-        void loadMoviesByGenre(int genreId);
-        void retry(int genreId);
+        void loadNextPage(int genreId, boolean tvShows);
         boolean canLoadMore();
     }
 }

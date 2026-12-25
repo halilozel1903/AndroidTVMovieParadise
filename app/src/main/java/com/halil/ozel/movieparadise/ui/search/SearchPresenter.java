@@ -3,9 +3,14 @@ package com.halil.ozel.movieparadise.ui.search;
 import androidx.annotation.Nullable;
 
 import com.halil.ozel.movieparadise.data.api.TheMovieDbAPI;
+import com.halil.ozel.movieparadise.data.models.Movie;
+import com.halil.ozel.movieparadise.data.models.TvShow;
 import com.halil.ozel.movieparadise.ui.base.BaseRxPresenter;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 import javax.inject.Inject;
 
@@ -81,17 +86,24 @@ public class SearchPresenter extends BaseRxPresenter implements SearchContract.P
         // Typing with a remote is slow and noisy: wait for a pause before hitting the network.
         // A newer query disposes this chain, which also cancels the pending timer.
         searchDisposable = Observable.timer(delayMs, TimeUnit.MILLISECONDS, Schedulers.io())
-                .flatMap(tick -> theMovieDbAPI.getSearchMovies(normalizedQuery, false))
+                .flatMap(tick -> Observable.zip(
+                        theMovieDbAPI.getSearchMovies(normalizedQuery, false)
+                                .subscribeOn(Schedulers.io()),
+                        theMovieDbAPI.getSearchTvShows(normalizedQuery, false)
+                                .subscribeOn(Schedulers.io()),
+                        (movies, shows) -> new Results(
+                                withPoster(movies.getResults(), Movie::getPosterPath),
+                                withPoster(shows.getResults(), TvShow::getPosterPath))))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(response -> {
+                .subscribe(results -> {
                     if (view == null || !normalizedQuery.equals(lastQuery)) {
                         return;
                     }
-                    if (response.getResults() == null || response.getResults().isEmpty()) {
+                    if (results.movies.isEmpty() && results.shows.isEmpty()) {
                         view.showEmpty();
                     } else {
-                        view.showResults(response.getResults());
+                        view.showResults(results.movies, results.shows);
                     }
                 }, throwable -> {
                     if (view != null) {
@@ -101,10 +113,32 @@ public class SearchPresenter extends BaseRxPresenter implements SearchContract.P
         disposables.add(searchDisposable);
     }
 
+    private static <T> List<T> withPoster(@Nullable List<T> items, Function<T, String> getPoster) {
+        List<T> result = new ArrayList<>();
+        if (items != null) {
+            for (T item : items) {
+                if (getPoster.apply(item) != null) {
+                    result.add(item);
+                }
+            }
+        }
+        return result;
+    }
+
     private void cancelActiveSearch() {
         if (searchDisposable != null && !searchDisposable.isDisposed()) {
             searchDisposable.dispose();
         }
         searchDisposable = null;
+    }
+
+    private static final class Results {
+        final List<Movie> movies;
+        final List<TvShow> shows;
+
+        Results(List<Movie> movies, List<TvShow> shows) {
+            this.movies = movies;
+            this.shows = shows;
+        }
     }
 }

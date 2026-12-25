@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name" translatable="false">Paradise</string>
-    <string name="under" translatable="false">-</string>
 
     <!-- Home rows -->
     <string name="row_now_playing">Now Playing</string>
@@ -14,15 +13,27 @@
     <string name="press_back_again_to_exit">Press back again to exit</string>
 
     <!-- Detail -->
-    <string name="overview_label">Overview</string>
     <string name="watch_providers_label">Where to Watch</string>
     <string name="cast_label">Cast</string>
     <string name="genres_label">Genres</string>
     <string name="recommendations_label">Recommendations</string>
     <string name="movies_label">Movies</string>
     <string name="series_label">Series</string>
-    <string name="watch_trailer">WATCH TRAILER</string>
-    <string name="biography_label">Biography</string>
+    <string name="watch_trailer">Watch trailer</string>
+    <string name="director_format">Director: %1$s</string>
+    <string name="type_movie">Movie</string>
+    <string name="type_series">Series</string>
+    <string name="runtime_minutes">%1$d min</string>
+    <string name="runtime_hours_minutes">%1$dh %2$dm</string>
+    <string name="runtime_per_episode">%1$d min per episode</string>
+    <plurals name="seasons">
+        <item quantity="one">%1$d season</item>
+        <item quantity="other">%1$d seasons</item>
+    </plurals>
+    <plurals name="episodes">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
     <string name="poster_content_description">Poster</string>
 
     <!-- Loading, empty and error states -->
@@ -34,9 +45,11 @@
 
     <!-- Search -->
     <string name="search_results_label">Search Results</string>
-    <string name="search_title">Search Movies</string>
+    <!-- Leanback builds the hint "Search %s" from this. -->
+    <string name="search_title">movies and series</string>
 
     <!-- Trailer player -->
+    <string name="player_no_app">No app can play this trailer</string>
     <string name="player_error">Couldn\'t load the trailer</string>
     <string name="player_loading">Loading trailer…</string>
     <string name="player_go_back">Go Back</string>

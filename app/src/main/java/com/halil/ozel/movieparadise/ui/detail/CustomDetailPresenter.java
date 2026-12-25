@@ -1,76 +1,77 @@
 package com.halil.ozel.movieparadise.ui.detail;
 
-import androidx.leanback.widget.DetailsOverviewLogoPresenter;
-import androidx.leanback.widget.FullWidthDetailsOverviewRowPresenter;
-import androidx.leanback.widget.Presenter;
-import androidx.leanback.widget.RowPresenter;
-
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.NonNull;
+import androidx.leanback.widget.DetailsOverviewLogoPresenter;
+import androidx.leanback.widget.FullWidthDetailsOverviewRowPresenter;
+import androidx.leanback.widget.HorizontalGridView;
+import androidx.leanback.widget.Presenter;
+import androidx.leanback.widget.RowPresenter;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.halil.ozel.movieparadise.R;
 
+/**
+ * Details header drawn straight on the backdrop: poster, description, then the action buttons.
+ * Positions live in {@code details_overview_row.xml}, so the state-driven Leanback layout is off.
+ */
 public class CustomDetailPresenter extends FullWidthDetailsOverviewRowPresenter {
 
-    private int previousState = STATE_FULL;
+    public CustomDetailPresenter(Presenter detailsPresenter) {
+        super(detailsPresenter, new PosterPresenter());
+        setSelectEffectEnabled(false);
+    }
 
-    public CustomDetailPresenter(Presenter detailsPresenter, DetailsOverviewLogoPresenter logoPresenter) {
-        super(detailsPresenter, logoPresenter);
-        setInitialState(FullWidthDetailsOverviewRowPresenter.STATE_FULL);
+    @Override
+    protected int getLayoutResourceId() {
+        return R.layout.details_overview_row;
+    }
+
+    @Override
+    protected RowPresenter.ViewHolder createRowViewHolder(ViewGroup parent) {
+        ViewHolder holder = (ViewHolder) super.createRowViewHolder(parent);
+        HorizontalGridView actions = (HorizontalGridView) holder.getActionsRow();
+        // Actions arrive after the network calls. Until then the row itself holds the focus,
+        // which has to move on to the first button or the buttons cannot be reached.
+        actions.addOnChildAttachStateChangeListener(
+                new RecyclerView.OnChildAttachStateChangeListener() {
+                    @Override
+                    public void onChildViewAttachedToWindow(@NonNull View view) {
+                        if (holder.view.isFocused()) {
+                            actions.post(actions::requestFocus);
+                        }
+                    }
+
+                    @Override
+                    public void onChildViewDetachedFromWindow(@NonNull View view) {
+                        // no-op
+                    }
+                });
+        return holder;
     }
 
     @Override
     protected void onLayoutLogo(ViewHolder viewHolder, int oldState, boolean logoChanged) {
-        View view = viewHolder.getLogoViewHolder().view;
-        ViewGroup.MarginLayoutParams layoutParams = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
-
-        layoutParams.setMarginStart(view.getResources().getDimensionPixelSize(
-                androidx.leanback.R.dimen.lb_details_v2_logo_margin_start));
-        layoutParams.topMargin = view.getResources().getDimensionPixelSize(androidx.leanback.R.dimen.lb_details_v2_blank_height) - layoutParams.height / 2;
-
-        float offset = view.getResources().getDimensionPixelSize(androidx.leanback.R.dimen.lb_details_v2_actions_height) + view
-                .getResources().getDimensionPixelSize(androidx.leanback.R.dimen.lb_details_v2_description_margin_top) + (layoutParams.height / 2);
-
-        switch (viewHolder.getState()) {
-            case STATE_FULL:
-            default:
-                if (previousState == STATE_HALF) {
-                    view.animate().translationYBy(-offset);
-                }
-
-                break;
-            case STATE_HALF:
-                if (previousState == STATE_FULL) {
-                    view.animate().translationYBy(offset);
-                }
-
-                break;
-        }
-        previousState = viewHolder.getState();
-        view.setLayoutParams(layoutParams);
+        // Fixed position, see the class comment.
     }
 
     @Override
-    protected void onBindRowViewHolder(RowPresenter.ViewHolder holder, Object item) {
-        super.onBindRowViewHolder(holder, item);
-        FullWidthDetailsOverviewRowPresenter.ViewHolder viewHolder =
-                (FullWidthDetailsOverviewRowPresenter.ViewHolder) holder;
-        View view = viewHolder.getOverviewView();
-        if (view != null) {
-            view.setFocusable(false);
-            if (view instanceof ViewGroup) {
-                ViewGroup group = (ViewGroup) view;
-                group.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-                group.setClipChildren(false);
-                group.setClipToPadding(false);
-            }
-        }
-        if (view != null) {
-            view.setBackgroundColor(getBackgroundColor());
-            View actionsBackground = view.findViewById(androidx.leanback.R.id.details_overview_actions_background);
-            if (actionsBackground != null) {
-                actionsBackground.setBackgroundColor(getActionsBackgroundColor());
-            }
+    protected void onLayoutOverviewFrame(ViewHolder viewHolder, int oldState, boolean logoChanged) {
+        // Fixed position, see the class comment.
+    }
+
+    private static final class PosterPresenter extends DetailsOverviewLogoPresenter {
+
+        @NonNull
+        @Override
+        public View onCreateView(@NonNull ViewGroup parent) {
+            View poster = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.details_poster, parent, false);
+            poster.setClipToOutline(true);
+            return poster;
         }
     }
 }

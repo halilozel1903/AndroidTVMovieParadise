@@ -4,11 +4,9 @@ import android.os.Bundle;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.core.os.BundleCompat;
 
-import com.halil.ozel.movieparadise.R;
-import com.halil.ozel.movieparadise.dagger.modules.HttpClientModule;
+import com.halil.ozel.movieparadise.data.api.ImageUrls;
 import com.halil.ozel.movieparadise.data.models.CastMember;
 import com.halil.ozel.movieparadise.ui.base.BaseTVActivity;
 import com.halil.ozel.movieparadise.ui.base.GlideBackgroundManager;
@@ -35,17 +33,13 @@ public class PersonDetailActivity extends BaseTVActivity implements PersonBackgr
                     extras, CastMember.class.getSimpleName(), CastMember.class);
         }
 
-        addFragment(PersonDetailFragment.newInstance(castMember));
-        glideBackgroundManager = new GlideBackgroundManager(this);
-        showDefaultBackground();
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (isFinishing() || isDestroyed()) {
+        if (castMember == null) {
+            finish();
             return;
         }
+        addFragment(PersonDetailFragment.newInstance(castMember));
+        glideBackgroundManager = new GlideBackgroundManager(this);
+        glideBackgroundManager.loadImage(null);
     }
 
     @Override
@@ -62,17 +56,6 @@ public class PersonDetailActivity extends BaseTVActivity implements PersonBackgr
         if (glideBackgroundManager == null || isFinishing() || isDestroyed()) {
             return;
         }
-        if (backdropPath != null && !backdropPath.isEmpty()) {
-            glideBackgroundManager.loadImage(HttpClientModule.BACKDROP_URL + backdropPath);
-        } else {
-            showDefaultBackground();
-        }
-    }
-
-    private void showDefaultBackground() {
-        if (glideBackgroundManager != null) {
-            glideBackgroundManager.setBackground(
-                    ContextCompat.getDrawable(this, R.drawable.material_bg));
-        }
+        glideBackgroundManager.loadImage(ImageUrls.backdrop(backdropPath));
     }
 }

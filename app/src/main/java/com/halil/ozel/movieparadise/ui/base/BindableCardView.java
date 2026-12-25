@@ -8,6 +8,9 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import androidx.annotation.LayoutRes;
+import androidx.core.content.ContextCompat;
+
+import com.halil.ozel.movieparadise.R;
 
 public abstract class BindableCardView<T> extends FrameLayout {
 
@@ -34,6 +37,7 @@ public abstract class BindableCardView<T> extends FrameLayout {
         setBackgroundColor(Color.TRANSPARENT);
         LayoutInflater inflater = LayoutInflater.from(getContext());
         inflater.inflate(getLayoutResource(), this);
+        setForeground(ContextCompat.getDrawable(getContext(), R.drawable.card_focus_border));
     }
 
     protected abstract void bind(T data);

@@ -1,14 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Default corner radius for card layouts -->
-    <dimen name="card_corner_radius">8dp</dimen>
-    <dimen name="poster_card_width">188dp</dimen>
-    <dimen name="poster_card_height">282dp</dimen>
+    <dimen name="card_corner_radius">12dp</dimen>
+    <dimen name="poster_card_width">140dp</dimen>
+    <dimen name="poster_card_height">210dp</dimen>
     <dimen name="half_padding">8dp</dimen>
     <dimen name="full_padding">16dp</dimen>
-
-    <!-- Overrides the Leanback details card height. -->
-    <dimen name="lb_details_v2_card_height" tools:override="true" tools:ignore="UnusedResources">430dp</dimen>
     <dimen name="provider_icon_size">44dp</dimen>
 
+    <!-- Home. The hero sits between the search button and the rows. -->
+    <dimen name="hero_margin_top">92dp</dimen>
+    <dimen name="hero_width">560dp</dimen>
+    <dimen name="home_rows_clip_top">226dp</dimen>
+    <dimen name="home_rows_margin_top">270dp</dimen>
+    <dimen name="home_rows_margin_start">238dp</dimen>
+    <!-- A bit less than home_rows_margin_start: Leanback also scales the rows down. -->
+    <dimen name="hero_headers_shift">227dp</dimen>
+
+    <!-- Detail screens. -->
+    <dimen name="details_margin_start">56dp</dimen>
+    <dimen name="details_poster_width">160dp</dimen>
+    <dimen name="details_poster_height">240dp</dimen>
+    <!-- details_margin_start + details_poster_width + 32dp -->
+    <dimen name="details_text_margin_start">248dp</dimen>
+
+    <!-- Overrides of Leanback dimensions. The first one is the distance between the top of the
+         screen and the details header; details_overview_row.xml uses it as well. -->
+    <dimen name="lb_details_v2_align_pos_for_actions" tools:override="true">96dp</dimen>
+    <dimen name="lb_browse_item_horizontal_spacing" tools:override="true" tools:ignore="UnusedResources">16dp</dimen>
+    <dimen name="lb_browse_item_vertical_spacing" tools:override="true" tools:ignore="UnusedResources">16dp</dimen>
+    <dimen name="lb_action_button_corner_radius" tools:override="true" tools:ignore="UnusedResources">20dp</dimen>
 </resources>

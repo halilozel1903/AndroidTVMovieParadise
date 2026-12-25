@@ -3,10 +3,10 @@ package com.halil.ozel.movieparadise.ui.search;
 import android.os.Bundle;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.core.content.ContextCompat;
+import androidx.annotation.Nullable;
 
 import com.halil.ozel.movieparadise.R;
-import com.halil.ozel.movieparadise.dagger.modules.HttpClientModule;
+import com.halil.ozel.movieparadise.data.api.ImageUrls;
 import com.halil.ozel.movieparadise.ui.base.BaseTVActivity;
 import com.halil.ozel.movieparadise.ui.base.GlideBackgroundManager;
 
@@ -22,7 +22,7 @@ public class SearchActivity extends BaseTVActivity {
         super.onCreate(savedInstanceState);
 
         glideBackgroundManager = new GlideBackgroundManager(this);
-        glideBackgroundManager.setBackground(ContextCompat.getDrawable(this, R.drawable.material_bg));
+        glideBackgroundManager.loadImage(null);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -36,14 +36,18 @@ public class SearchActivity extends BaseTVActivity {
         }
     }
 
-    public void updateBackground(String backdropPath) {
-        if (glideBackgroundManager == null) {
-            return;
+    public void updateBackground(@Nullable String backdropPath) {
+        if (glideBackgroundManager != null) {
+            glideBackgroundManager.loadImage(ImageUrls.backdrop(backdropPath));
         }
-        if (backdropPath != null) {
-            glideBackgroundManager.loadImage(HttpClientModule.BACKDROP_URL + backdropPath);
-        } else {
-            glideBackgroundManager.setBackground(ContextCompat.getDrawable(this, R.drawable.material_bg));
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (glideBackgroundManager != null) {
+            glideBackgroundManager.release();
+            glideBackgroundManager = null;
         }
+        super.onDestroy();
     }
 }

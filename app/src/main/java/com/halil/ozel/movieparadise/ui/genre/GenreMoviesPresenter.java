@@ -1,21 +1,32 @@
 package com.halil.ozel.movieparadise.ui.genre;
 
+import androidx.annotation.Nullable;
+
 import com.halil.ozel.movieparadise.data.api.TheMovieDbAPI;
+import com.halil.ozel.movieparadise.data.models.MovieResponse;
+import com.halil.ozel.movieparadise.data.models.TvShowResponse;
 import com.halil.ozel.movieparadise.ui.base.BaseRxPresenter;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
 
 import javax.inject.Inject;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public class GenreMoviesPresenter extends BaseRxPresenter implements GenreMoviesContract.Presenter {
+
+    private static final String SORT_BY = "popularity.desc";
 
     private final TheMovieDbAPI theMovieDbAPI;
     private GenreMoviesContract.View view;
     private int page = 1;
     private int totalPages = 1;
     private boolean loading;
-    private int lastGenreId;
 
     @Inject
     public GenreMoviesPresenter(TheMovieDbAPI theMovieDbAPI) {
@@ -34,55 +45,54 @@ public class GenreMoviesPresenter extends BaseRxPresenter implements GenreMovies
     }
 
     @Override
-    public void loadMoviesByGenre(int genreId) {
+    public void loadNextPage(int genreId, boolean tvShows) {
         if (!canLoadMore()) {
             return;
         }
-        lastGenreId = genreId;
-        boolean isFirstPage = page == 1;
         loading = true;
         if (view != null) {
-            view.onLoadStarted(isFirstPage);
+            view.onLoadStarted(page == 1);
         }
-
-        disposables.add(theMovieDbAPI.getMoviesByGenre(
-                        genreId,
-                        "popularity.desc",
-                        false,
-                        page)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(response -> {
-                    loading = false;
-                    if (response == null || response.getResults() == null) {
-                        if (view != null && isFirstPage) {
-                            view.showEmpty();
-                        }
-                        return;
-                    }
-                    totalPages = Math.max(1, response.getTotalPages());
-                    page = response.getPage() + 1;
-                    if (view != null) {
-                        if (response.getResults().isEmpty() && isFirstPage) {
-                            view.showEmpty();
-                        } else {
-                            view.showMovies(response.getResults());
-                        }
-                    }
-                }, throwable -> {
-                    loading = false;
-                    if (view != null) {
-                        view.showLoadError(throwable);
-                    }
-                }));
+        if (tvShows) {
+            subscribe(theMovieDbAPI.getTvShowsByGenre(genreId, SORT_BY, false, page),
+                    TvShowResponse::getResults, TvShowResponse::getTotalPages);
+        } else {
+            subscribe(theMovieDbAPI.getMoviesByGenre(genreId, SORT_BY, false, page),
+                    MovieResponse::getResults, MovieResponse::getTotalPages);
+        }
     }
 
-    @Override
-    public void retry(int genreId) {
-        if (loading) {
+    private <T> void subscribe(Observable<T> request, Function<T, List<?>> getResults,
+                               ToIntFunction<T> getTotalPages) {
+        disposables.add(request
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(
+                        response -> onPageLoaded(
+                                getResults.apply(response), getTotalPages.applyAsInt(response)),
+                        throwable -> {
+                            loading = false;
+                            if (view != null) {
+                                view.showLoadError(throwable);
+                            }
+                        }));
+    }
+
+    private void onPageLoaded(@Nullable List<?> results, int responseTotalPages) {
+        boolean isFirstPage = page == 1;
+        boolean isEmpty = results == null || results.isEmpty();
+        loading = false;
+        page++;
+        // An empty page ends the list, whatever total_pages says.
+        totalPages = isEmpty ? 0 : Math.min(responseTotalPages, TheMovieDbAPI.MAX_PAGE);
+        if (view == null) {
             return;
         }
-        loadMoviesByGenre(genreId);
+        if (isEmpty && isFirstPage) {
+            view.showEmpty();
+        } else {
+            view.showItems(isEmpty ? Collections.emptyList() : results);
+        }
     }
 
     @Override

@@ -34,12 +34,21 @@ public class Person implements Parcelable {
     public Person() {
     }
 
+    /** Name-only instance shown while the full profile is loading. */
+    public Person(String name) {
+        this.name = name;
+    }
+
     public int getId() {
         return id;
     }
 
     public String getBiography() {
         return biography;
+    }
+
+    public void setBiography(String biography) {
+        this.biography = biography;
     }
 
     public String getBirthday() {

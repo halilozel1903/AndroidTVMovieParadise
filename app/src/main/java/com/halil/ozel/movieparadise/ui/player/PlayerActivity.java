@@ -11,6 +11,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
@@ -19,6 +20,8 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.halil.ozel.movieparadise.R;
 import com.halil.ozel.movieparadise.ui.detail.TrailerHelper;
+
+import java.util.Map;
 
 /**
  * Fullscreen trailer player: YouTube embed in a WebView, with the YouTube app as fallback.
@@ -78,7 +81,8 @@ public class PlayerActivity extends AppCompatActivity {
         showLoading();
         String embedUrl = "https://www.youtube.com/embed/" + videoId
                 + "?autoplay=1&controls=1&fs=1&rel=0&playsinline=1&modestbranding=1";
-        webView.loadUrl(embedUrl);
+        // YouTube refuses embeds without a referrer (error 153); apps identify with their id.
+        webView.loadUrl(embedUrl, Map.of("Referer", "https://" + getPackageName()));
     }
 
     private void configureWebView() {
@@ -134,6 +138,8 @@ public class PlayerActivity extends AppCompatActivity {
         Intent browserIntent = new Intent(Intent.ACTION_VIEW, watchUri);
         if (browserIntent.resolveActivity(getPackageManager()) != null) {
             startActivity(browserIntent);
+        } else {
+            Toast.makeText(this, R.string.player_no_app, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -146,6 +152,8 @@ public class PlayerActivity extends AppCompatActivity {
     private void hideLoading() {
         loadingOverlay.setVisibility(View.GONE);
         webView.setVisibility(View.VISIBLE);
+        // Lets the remote reach the player controls.
+        webView.requestFocus();
     }
 
     private void showError() {

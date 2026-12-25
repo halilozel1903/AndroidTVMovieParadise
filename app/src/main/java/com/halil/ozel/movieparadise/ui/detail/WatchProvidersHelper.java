@@ -30,15 +30,13 @@ public final class WatchProvidersHelper {
     }
 
     private static CountryWatchProviders resolveCountry(Map<String, CountryWatchProviders> results) {
+        // Availability differs per country, so the viewer's own country always wins.
+        CountryWatchProviders local = results.get(Locale.getDefault().getCountry());
+        if (hasProviders(local)) {
+            return local;
+        }
         for (String region : REGION_FALLBACK) {
             CountryWatchProviders data = results.get(region);
-            if (hasProviders(data)) {
-                return data;
-            }
-        }
-        String deviceCountry = Locale.getDefault().getCountry();
-        if (deviceCountry != null && !deviceCountry.isEmpty()) {
-            CountryWatchProviders data = results.get(deviceCountry);
             if (hasProviders(data)) {
                 return data;
             }

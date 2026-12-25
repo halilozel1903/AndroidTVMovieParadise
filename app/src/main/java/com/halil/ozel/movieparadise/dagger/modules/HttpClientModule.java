@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.halil.ozel.movieparadise.BuildConfig;
 import com.halil.ozel.movieparadise.data.api.ApiKeyInterceptor;
+import com.halil.ozel.movieparadise.data.api.LanguageInterceptor;
 import com.halil.ozel.movieparadise.data.api.TheMovieDbAPI;
 
 import java.io.File;
@@ -32,10 +33,6 @@ public class HttpClientModule {
 
     private static final long DISK_CACHE_SIZE = 50 * 1024 * 1024L; // 50 MB
 
-    public static final String BACKDROP_URL    = "https://image.tmdb.org/t/p/w1280/";
-    public static final String POSTER_URL      = "https://image.tmdb.org/t/p/w500/";
-    public static final String PROFILE_URL     = "https://image.tmdb.org/t/p/w342/";
-    public static final String PROVIDER_LOGO_URL = "https://image.tmdb.org/t/p/w92/";
     public static final String API_URL         = "https://api.themoviedb.org/3/";
     public static final String NOW_PLAYING     = "movie/now_playing";
     public static final String POPULAR         = "movie/popular";
@@ -44,12 +41,14 @@ public class HttpClientModule {
     public static final String MOVIE           = "movie/";
     public static final String TV              = "tv/";
     public static final String DISCOVER_MOVIE  = "discover/movie";
+    public static final String DISCOVER_TV     = "discover/tv";
     public static final String TV_TOP_RATED    = "tv/top_rated";
     public static final String TV_POPULAR      = "tv/popular";
     public static final String TV_ON_THE_AIR   = "tv/on_the_air";
     public static final String TV_AIRING_TODAY = "tv/airing_today";
     public static final String PERSON          = "person/";
     public static final String SEARCH_MOVIE    = "search/movie";
+    public static final String SEARCH_TV       = "search/tv";
 
     @Provides
     @Singleton
@@ -68,7 +67,8 @@ public class HttpClientModule {
                 .connectTimeout(30, TimeUnit.SECONDS)
                 .writeTimeout(30, TimeUnit.SECONDS)
                 .cache(new Cache(cacheDir, DISK_CACHE_SIZE))
-                .addInterceptor(new ApiKeyInterceptor(BuildConfig.TMDB_API_KEY));
+                .addInterceptor(new ApiKeyInterceptor(BuildConfig.TMDB_API_KEY))
+                .addInterceptor(new LanguageInterceptor());
 
         if (BuildConfig.DEBUG) {
             HttpLoggingInterceptor logging = new HttpLoggingInterceptor();

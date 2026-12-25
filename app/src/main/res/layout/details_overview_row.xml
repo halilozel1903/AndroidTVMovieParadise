@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Replaces lb_fullwidth_details_overview. The ids are the ones that Leanback looks up; the
+    poster (details_poster.xml) is added to details_root by the presenter.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@id/details_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:defaultFocusHighlightEnabled="false"
+    android:descendantFocusability="afterDescendants"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:paddingBottom="16dp"
+    tools:targetApi="o">
+
+    <FrameLayout
+        android:id="@id/details_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/lb_details_v2_align_pos_for_actions"
+        android:minHeight="@dimen/details_poster_height">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/details_text_margin_start"
+            android:orientation="vertical">
+
+            <androidx.leanback.widget.NonOverlappingFrameLayout
+                android:id="@id/details_overview_description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/details_margin_start" />
+
+            <androidx.leanback.widget.HorizontalGridView
+                android:id="@id/details_overview_actions"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/lb_details_v2_actions_height"
+                android:layout_marginTop="8dp"
+                android:clipToPadding="false"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:gravity="center_vertical"
+                android:horizontalSpacing="12dp"
+                app:rowHeight="@dimen/lb_details_v2_actions_height" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

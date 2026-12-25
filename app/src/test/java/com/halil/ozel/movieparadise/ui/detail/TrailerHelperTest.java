@@ -42,6 +42,16 @@ public class TrailerHelperTest {
     }
 
     @Test
+    public void aTrailerBeatsAnOfficialClip() {
+        VideoResponse response = videos("["
+                + "{\"key\":\"clip\",\"site\":\"YouTube\",\"type\":\"Clip\",\"name\":\"Official Clip\"},"
+                + "{\"key\":\"trailer\",\"site\":\"YouTube\",\"type\":\"Trailer\",\"name\":\"Trailer 2\"}"
+                + "]");
+
+        assertEquals("trailer", TrailerHelper.findYoutubeTrailerId(response));
+    }
+
+    @Test
     public void ignoresVideosThatAreNotHostedOnYoutube() {
         VideoResponse response = videos("["
                 + "{\"key\":\"vimeo\",\"site\":\"Vimeo\",\"type\":\"Trailer\",\"name\":\"Official Trailer\"}"

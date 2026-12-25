@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The base shape has the 2:3 poster ratio, so scaling it never crops the icon. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <size
+                android:width="@dimen/poster_card_width"
+                android:height="@dimen/poster_card_height" />
+            <solid android:color="@color/surface" />
+        </shape>
+    </item>
+    <item
+        android:width="48dp"
+        android:height="48dp"
+        android:drawable="@drawable/popcorn"
+        android:gravity="center" />
+</layer-list>

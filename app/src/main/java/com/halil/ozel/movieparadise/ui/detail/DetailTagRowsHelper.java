@@ -33,8 +33,8 @@ public class DetailTagRowsHelper {
     @Nullable
     private List<WatchProvider> lastProviders;
 
-    public DetailTagRowsHelper(@Nullable DetailDescriptionPresenter.OnGenreClickListener genreClickListener) {
-        genreAdapter = new ArrayObjectAdapter(new GenreChipPresenter(genreClickListener));
+    public DetailTagRowsHelper() {
+        genreAdapter = new ArrayObjectAdapter(new GenreChipPresenter());
         providerAdapter = new ArrayObjectAdapter(new WatchProviderChipPresenter());
     }
 

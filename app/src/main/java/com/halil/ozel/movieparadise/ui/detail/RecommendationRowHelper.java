@@ -68,7 +68,8 @@ public class RecommendationRowHelper<T> {
         if (pendingRequests > 0) {
             return;
         }
-        if (adapter.size() > 0) {
+        // Not adapter.size(): it also counts the skeletons that are left when a request fails.
+        if (!itemIds.isEmpty()) {
             resultListener.onRecommendationsReady();
         } else {
             resultListener.onRecommendationsEmpty();

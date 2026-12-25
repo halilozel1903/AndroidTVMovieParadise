@@ -1,19 +1,16 @@
 package com.halil.ozel.movieparadise.ui.detail;
 
 import android.content.Intent;
-import android.graphics.Bitmap;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.os.BundleCompat;
 import androidx.leanback.app.DetailsSupportFragment;
-import androidx.leanback.widget.Action;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.ClassPresenterSelector;
-import androidx.leanback.widget.DetailsOverviewLogoPresenter;
 import androidx.leanback.widget.DetailsOverviewRow;
 import androidx.leanback.widget.FullWidthDetailsOverviewSharedElementHelper;
 import androidx.leanback.widget.HeaderItem;
@@ -22,20 +19,15 @@ import androidx.leanback.widget.OnItemViewClickedListener;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
-import androidx.leanback.widget.SparseArrayObjectAdapter;
-import androidx.palette.graphics.Palette;
 
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
-import com.bumptech.glide.load.engine.GlideException;
-import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.CustomTarget;
-import com.bumptech.glide.request.target.Target;
 import com.bumptech.glide.request.transition.Transition;
 import com.halil.ozel.movieparadise.App;
 import com.halil.ozel.movieparadise.R;
-import com.halil.ozel.movieparadise.dagger.modules.HttpClientModule;
+import com.halil.ozel.movieparadise.data.api.ImageUrls;
+import com.halil.ozel.movieparadise.data.api.OverviewFallback;
 import com.halil.ozel.movieparadise.data.api.TheMovieDbAPI;
 import com.halil.ozel.movieparadise.data.models.CastMember;
 import com.halil.ozel.movieparadise.data.models.CreditsResponse;
@@ -43,18 +35,16 @@ import com.halil.ozel.movieparadise.data.models.CrewMember;
 import com.halil.ozel.movieparadise.data.models.Genre;
 import com.halil.ozel.movieparadise.data.models.Movie;
 import com.halil.ozel.movieparadise.data.models.MovieDetails;
-import com.halil.ozel.movieparadise.data.models.PaletteColors;
 import com.halil.ozel.movieparadise.data.models.VideoResponse;
 import com.halil.ozel.movieparadise.data.models.WatchProvider;
-import com.halil.ozel.movieparadise.data.models.WatchProvidersResponse;
-import com.halil.ozel.movieparadise.ui.base.PaletteUtils;
 import com.halil.ozel.movieparadise.ui.base.TvRows;
+import com.halil.ozel.movieparadise.ui.common.MediaNavigator;
 import com.halil.ozel.movieparadise.ui.common.RowLoadingHelper;
-import com.halil.ozel.movieparadise.ui.movie.MovieCardView;
-import com.halil.ozel.movieparadise.ui.movie.MoviePresenter;
 import com.halil.ozel.movieparadise.ui.genre.GenreMoviesActivity;
+import com.halil.ozel.movieparadise.ui.movie.MoviePresenter;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
@@ -62,11 +52,7 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
-
-public class DetailFragment extends DetailsSupportFragment
-        implements Palette.PaletteAsyncListener, OnItemViewClickedListener {
+public class DetailFragment extends DetailsSupportFragment implements OnItemViewClickedListener {
 
     public static final String TRANSITION_NAME = "poster_transition";
     private static final String TAG = "DetailFragment";
@@ -79,7 +65,6 @@ public class DetailFragment extends DetailsSupportFragment
     private Movie movie;
     private MovieDetails movieDetails;
     private ArrayObjectAdapter arrayObjectAdapter;
-    private CustomDetailPresenter customDetailPresenter;
     private DetailsOverviewRow detailsOverviewRow;
     private final RowLoadingHelper castLoadingHelper = new RowLoadingHelper();
     private final RowLoadingHelper recommendationsLoadingHelper = new RowLoadingHelper();
@@ -96,7 +81,6 @@ public class DetailFragment extends DetailsSupportFragment
                         @Override
                         public void onRecommendationsReady() {
                             recommendationsLoadingHelper.clearLoading(mRecommendationsAdapter);
-                            int castIndex = arrayObjectAdapter.indexOf(castRow);
                             addRowIfMissing(mRecommendationsRow, getRecommendationsInsertIndex());
                         }
 
@@ -108,9 +92,9 @@ public class DetailFragment extends DetailsSupportFragment
                     });
     private ListRow castRow;
     private ListRow mRecommendationsRow;
-    private final DetailTagRowsHelper tagRowsHelper = new DetailTagRowsHelper(this::openGenreMovies);
+    private final DetailTagRowsHelper tagRowsHelper = new DetailTagRowsHelper();
+    private final DetailActions actions = new DetailActions();
     private String youtubeID;
-    private boolean detailsLoadFailed;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
     public static DetailFragment newInstance(Movie movie) {
@@ -152,8 +136,8 @@ public class DetailFragment extends DetailsSupportFragment
     }
 
     private void setUpAdapter() {
-        customDetailPresenter = new CustomDetailPresenter(
-                new DetailDescriptionPresenter(this::openGenreMovies), new DetailsOverviewLogoPresenter());
+        CustomDetailPresenter customDetailPresenter =
+                new CustomDetailPresenter(new DetailDescriptionPresenter());
 
         FullWidthDetailsOverviewSharedElementHelper helper = new FullWidthDetailsOverviewSharedElementHelper();
         helper.setSharedElementEnterTransition(getActivity(), TRANSITION_NAME);
@@ -162,11 +146,13 @@ public class DetailFragment extends DetailsSupportFragment
 
         customDetailPresenter.setOnActionClickedListener(action -> {
             int actionId = (int) action.getId();
-            if (actionId == TrailerHelper.ACTION_TRAILER && youtubeID != null && getActivity() != null) {
+            if (actionId == DetailActions.TRAILER && youtubeID != null && getActivity() != null) {
                 startActivity(TrailerHelper.createPlayerIntent(requireActivity(), youtubeID));
-            } else if (actionId == TrailerHelper.ACTION_RETRY_DETAILS) {
-                detailsLoadFailed = false;
+            } else if (actionId == DetailActions.RETRY) {
+                actions.setRetryVisible(requireContext(), false);
                 fetchMovieDetails();
+                fetchVideos();
+                fetchWatchProviders();
             }
         });
 
@@ -182,8 +168,9 @@ public class DetailFragment extends DetailsSupportFragment
         // Show basic movie info immediately by creating MovieDetails from the passed Movie.
         movieDetails = new MovieDetails(movie);
         detailsOverviewRow = new DetailsOverviewRow(movieDetails);
+        detailsOverviewRow.setActionsAdapter(actions.getAdapter());
         arrayObjectAdapter.add(detailsOverviewRow);
-        loadImage(HttpClientModule.POSTER_URL + movie.getPosterPath());
+        loadPoster();
         fetchMovieDetails();
         fetchVideos();
         fetchWatchProviders();
@@ -212,13 +199,12 @@ public class DetailFragment extends DetailsSupportFragment
 
         Log.d(TAG, "Fetching movie details for id=" + movie.getId());
 
-        disposables.add(theMovieDbAPI.getMovieDetails(movie.getId())
+        disposables.add(OverviewFallback.movie(theMovieDbAPI, movie.getId())
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(this::bindMovieDetails, e -> {
                     Log.e(TAG, "fetchMovieDetails error", e);
-                    detailsLoadFailed = true;
-                    updateOverviewActions();
+                    actions.setRetryVisible(requireContext(), true);
                 }));
     }
 
@@ -249,17 +235,12 @@ public class DetailFragment extends DetailsSupportFragment
     private void bindCastMembers(CreditsResponse response) {
         castLoadingHelper.clearLoading(castAdapter);
         castLoadingHelper.clearState(castAdapter);
-        if (response == null || response.getCast() == null) {
-            return;
-        }
-        if (response.getCast().isEmpty()) {
-            removeRow(castRow);
-            return;
-        }
         castAdapter.clear();
-        for (CastMember castMember : response.getCast()) {
-            if (castMember.getName() != null) {
-                castAdapter.add(castMember);
+        if (response != null && response.getCast() != null) {
+            for (CastMember castMember : response.getCast()) {
+                if (castMember.getName() != null) {
+                    castAdapter.add(castMember);
+                }
             }
         }
         if (castAdapter.size() > 0) {
@@ -267,19 +248,22 @@ public class DetailFragment extends DetailsSupportFragment
         } else {
             removeRow(castRow);
         }
-        // Find director from crew list
-        if (response.getCrew() == null) {
+        bindDirectors(response == null ? null : response.getCrew());
+    }
+
+    private void bindDirectors(@Nullable List<CrewMember> crew) {
+        if (crew == null || movieDetails == null) {
             return;
         }
-        response.getCrew().stream()
-                .filter(c -> "Director".equals(c.getJob()))
-                .findFirst()
-                .ifPresent(c -> {
-                    if (movieDetails != null) {
-                        movieDetails.setDirector(c.getName());
-                        notifyDetailsChanged();
-                    }
-                });
+        String directors = crew.stream()
+                .filter(member -> "Director".equals(member.getJob()) && member.getName() != null)
+                .map(CrewMember::getName)
+                .distinct()
+                .collect(Collectors.joining(", "));
+        if (!directors.isEmpty()) {
+            movieDetails.setDirector(directors);
+            notifyDetailsChanged();
+        }
     }
 
     private void bindMovieDetails(MovieDetails details) {
@@ -287,23 +271,17 @@ public class DetailFragment extends DetailsSupportFragment
         if (details == null) {
             return;
         }
-        PaletteColors paletteColors = movieDetails == null ? null : movieDetails.getPaletteColors();
         String director = movieDetails == null ? null : movieDetails.getDirector();
         List<WatchProvider> watchProviders = movieDetails == null ? null : movieDetails.getWatchProviders();
         this.movieDetails = details;
-        if (paletteColors != null) {
-            this.movieDetails.setPaletteColors(paletteColors);
-        }
         if (director != null) {
             this.movieDetails.setDirector(director);
         }
         if (watchProviders != null) {
             this.movieDetails.setWatchProviders(watchProviders);
         }
-        detailsLoadFailed = false;
         detailsOverviewRow.setItem(this.movieDetails);
         refreshTagRows();
-        updateOverviewActions();
     }
 
     private void setupRecommendationsRow() {
@@ -360,39 +338,7 @@ public class DetailFragment extends DetailsSupportFragment
 
     private void handleVideoResponse(VideoResponse response) {
         youtubeID = TrailerHelper.findYoutubeTrailerId(response);
-        updateOverviewActions();
-    }
-
-    private void updateOverviewActions() {
-        if (detailsOverviewRow == null) {
-            return;
-        }
-        SparseArrayObjectAdapter adapter = new SparseArrayObjectAdapter();
-        boolean hasActions = false;
-
-        if (youtubeID != null) {
-            adapter.set(TrailerHelper.ACTION_TRAILER,
-                    new Action(TrailerHelper.ACTION_TRAILER, getString(R.string.watch_trailer)));
-            hasActions = true;
-        }
-        if (detailsLoadFailed) {
-            adapter.set(TrailerHelper.ACTION_RETRY_DETAILS,
-                    new Action(TrailerHelper.ACTION_RETRY_DETAILS, getString(R.string.retry_action)));
-            hasActions = true;
-        }
-
-        detailsOverviewRow.setActionsAdapter(hasActions ? adapter : null);
-        notifyOverviewRowChanged();
-    }
-
-    private void notifyOverviewRowChanged() {
-        if (detailsOverviewRow == null || arrayObjectAdapter == null) {
-            return;
-        }
-        int index = arrayObjectAdapter.indexOf(detailsOverviewRow);
-        if (index >= 0) {
-            arrayObjectAdapter.notifyArrayItemRangeChanged(index, 1);
-        }
+        actions.setTrailerVisible(requireContext(), youtubeID != null);
     }
 
     private int getCastRowInsertIndex() {
@@ -426,65 +372,32 @@ public class DetailFragment extends DetailsSupportFragment
         }
 
         @Override
+        public void onLoadStarted(@Nullable Drawable placeholder) {
+            detailsOverviewRow.setImageDrawable(placeholder);
+        }
+
+        @Override
+        public void onLoadFailed(@Nullable Drawable errorDrawable) {
+            detailsOverviewRow.setImageDrawable(errorDrawable);
+        }
+
+        @Override
         public void onLoadCleared(@Nullable Drawable placeholder) {
             // no-op
         }
     };
 
-    private void loadImage(String url) {
-        if (url == null || url.isEmpty()) {
-            Glide.with(requireActivity()).load(R.drawable.popcorn).into(mGlideTarget);
-            return;
-        }
+    private void loadPoster() {
         Glide.with(requireActivity())
-                .load(url)
+                .load(ImageUrls.poster(movie.getPosterPath()))
                 .diskCacheStrategy(DiskCacheStrategy.ALL)
-                .placeholder(R.drawable.popcorn)
-                .listener(new RequestListener<Drawable>() {
-                    @Override
-                    public boolean onLoadFailed(@Nullable GlideException e, Object model,
-                                               Target<Drawable> target, boolean first) {
-                        return false;
-                    }
-
-                    @Override
-                    public boolean onResourceReady(Drawable resource, Object model,
-                                                   Target<Drawable> target,
-                                                   DataSource source, boolean first) {
-                        if (resource instanceof BitmapDrawable) {
-                            changePalette(((BitmapDrawable) resource).getBitmap());
-                        }
-                        return false;
-                    }
-                })
+                .placeholder(R.drawable.poster_placeholder)
+                .error(R.drawable.poster_placeholder)
                 .into(mGlideTarget);
     }
 
-    private void changePalette(Bitmap bmp) {
-        Palette.from(bmp).generate(this);
-    }
-
-    @Override
-    public void onGenerated(Palette palette) {
-        PaletteColors colors = PaletteUtils.getPaletteColors(palette);
-        customDetailPresenter.setActionsBackgroundColor(colors.getStatusBarColor());
-        customDetailPresenter.setBackgroundColor(colors.getToolbarBackgroundColor());
-        if (movieDetails != null) {
-            movieDetails.setPaletteColors(colors);
-        }
-        notifyDetailsChanged();
-    }
-
+    /** Rebinds the header after its item was changed in place. */
     private void notifyDetailsChanged() {
-        if (movieDetails == null) {
-            Object item = detailsOverviewRow.getItem();
-            if (item instanceof MovieDetails) {
-                movieDetails = (MovieDetails) item;
-            } else {
-                return;
-            }
-        }
-        detailsOverviewRow.setItem(this.movieDetails);
         int index = arrayObjectAdapter.indexOf(detailsOverviewRow);
         if (index >= 0) {
             arrayObjectAdapter.notifyArrayItemRangeChanged(index, 1);
@@ -503,34 +416,17 @@ public class DetailFragment extends DetailsSupportFragment
         if (genre == null || getActivity() == null) {
             return;
         }
-        Intent intent = GenreMoviesActivity.newIntent(requireActivity(), genre);
+        Intent intent = GenreMoviesActivity.newIntent(requireActivity(), genre, false);
         startActivity(intent);
     }
 
     @Override
     public void onItemClicked(Presenter.ViewHolder itemVH, Object item,
                               RowPresenter.ViewHolder rowVH, Row row) {
-        if (item instanceof Movie) {
-            Movie clicked = (Movie) item;
-            Intent intent = MediaDetailActivity.newMovieIntent(requireActivity(), clicked);
-
-            if (itemVH.view instanceof MovieCardView) {
-                Bundle bundle = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                        requireActivity(),
-                        ((MovieCardView) itemVH.view).getPosterIV(),
-                        TRANSITION_NAME).toBundle();
-                requireActivity().startActivity(intent, bundle);
-            } else {
-                startActivity(intent);
-            }
-
-        } else if (item instanceof CastMember) {
-            CastMember cast = (CastMember) item;
-            Intent intent = new Intent(getActivity(), PersonDetailActivity.class);
-            intent.putExtra(CastMember.class.getSimpleName(), cast);
-            startActivity(intent);
-        } else if (item instanceof Genre) {
+        if (item instanceof Genre) {
             openGenreMovies((Genre) item);
+        } else {
+            MediaNavigator.open(requireActivity(), itemVH, item);
         }
     }
 

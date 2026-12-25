@@ -1,26 +1,15 @@
 package com.halil.ozel.movieparadise.ui.detail;
 
-import androidx.annotation.NonNull;
-import androidx.leanback.widget.Presenter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import com.halil.ozel.movieparadise.R;
-import com.halil.ozel.movieparadise.data.models.Genre;
+import androidx.annotation.NonNull;
+import androidx.leanback.widget.Presenter;
 
+import com.halil.ozel.movieparadise.R;
 
 public class DetailDescriptionPresenter extends Presenter {
-
-    public interface OnGenreClickListener {
-        void onGenreClicked(Genre genre);
-    }
-
-    private final OnGenreClickListener genreClickListener;
-
-    public DetailDescriptionPresenter(OnGenreClickListener genreClickListener) {
-        this.genreClickListener = genreClickListener;
-    }
 
     @NonNull
     @Override
@@ -31,8 +20,7 @@ public class DetailDescriptionPresenter extends Presenter {
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder viewHolder, Object item) {
-        DetailViewHolder holder = (DetailViewHolder) viewHolder;
-        holder.bind(item);
+        ((DetailViewHolder) viewHolder).bind(item);
     }
 
     @Override

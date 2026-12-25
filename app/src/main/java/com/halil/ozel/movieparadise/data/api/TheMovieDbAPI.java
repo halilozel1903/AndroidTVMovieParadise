@@ -1,5 +1,7 @@
 package com.halil.ozel.movieparadise.data.api;
 
+import androidx.annotation.Nullable;
+
 import com.halil.ozel.movieparadise.dagger.modules.HttpClientModule;
 import com.halil.ozel.movieparadise.data.models.CreditsResponse;
 import com.halil.ozel.movieparadise.data.models.MovieDetails;
@@ -19,6 +21,9 @@ import retrofit2.http.Query;
 import io.reactivex.rxjava3.core.Observable;
 
 public interface TheMovieDbAPI {
+
+    /** TMDB rejects higher pages, even when {@code total_pages} promises more. */
+    int MAX_PAGE = 500;
 
     @GET(HttpClientModule.NOW_PLAYING)
     Observable<MovieResponse> getNowPlayingMovies(@Query("page") int page);
@@ -45,8 +50,8 @@ public interface TheMovieDbAPI {
     Observable<TvShowResponse> getTopRatedTv(@Query("page") int page);
 
     @GET(HttpClientModule.TV + "{id}")
-    Observable<TvShow> getTvShowDetails(
-            @Path("id") String tvShowId);
+    Observable<TvShow> getTvShowDetails(@Path("id") String tvShowId,
+                                        @Nullable @Query("language") String language);
 
     @GET(HttpClientModule.TV + "{id}/credits")
     Observable<CreditsResponse> getTvCredits(@Path("id") String tvShowId);
@@ -67,7 +72,8 @@ public interface TheMovieDbAPI {
     Observable<CreditsResponse> getCredits(@Path("id") String movieId);
 
     @GET(HttpClientModule.MOVIE + "{id}")
-    Observable<MovieDetails> getMovieDetails(@Path("id") String movieId);
+    Observable<MovieDetails> getMovieDetails(@Path("id") String movieId,
+                                             @Nullable @Query("language") String language);
 
     @GET(HttpClientModule.MOVIE + "{id}/videos")
     Observable<VideoResponse> getMovieVideos(@Path("id") String movieId);
@@ -75,13 +81,11 @@ public interface TheMovieDbAPI {
     @GET(HttpClientModule.TV + "{id}/videos")
     Observable<VideoResponse> getTvVideos(@Path("id") String tvShowId);
 
-    @GET(HttpClientModule.DISCOVER_MOVIE)
-    Observable<MovieResponse> discoverMovies(@Query("include_adult") boolean includeAdult,
-                                             @Query("sort_by") String sortBy,
-                                             @Query("page") int page);
-
     @GET(HttpClientModule.SEARCH_MOVIE)
     Observable<MovieResponse> getSearchMovies(@Query("query") String query, @Query("include_adult") Boolean include_adult);
+
+    @GET(HttpClientModule.SEARCH_TV)
+    Observable<TvShowResponse> getSearchTvShows(@Query("query") String query, @Query("include_adult") Boolean includeAdult);
 
     @GET(HttpClientModule.DISCOVER_MOVIE)
     Observable<MovieResponse> getMoviesByGenre(@Query("with_genres") int genreId,
@@ -89,8 +93,15 @@ public interface TheMovieDbAPI {
                                                @Query("include_adult") Boolean includeAdult,
                                                @Query("page") int page);
 
+    @GET(HttpClientModule.DISCOVER_TV)
+    Observable<TvShowResponse> getTvShowsByGenre(@Query("with_genres") int genreId,
+                                                 @Query("sort_by") String sortBy,
+                                                 @Query("include_adult") Boolean includeAdult,
+                                                 @Query("page") int page);
+
     @GET(HttpClientModule.PERSON + "{id}")
-    Observable<Person> getPerson(@Path("id") String personId);
+    Observable<Person> getPerson(@Path("id") String personId,
+                                 @Nullable @Query("language") String language);
 
     @GET(HttpClientModule.MOVIE + "{id}/watch/providers")
     Observable<WatchProvidersResponse> getMovieWatchProviders(@Path("id") String movieId);
