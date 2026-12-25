@@ -54,4 +54,6 @@
     <string name="player_loading">Loading trailer…</string>
     <string name="player_go_back">Go Back</string>
     <string name="player_open_youtube">Open in YouTube</string>
+    <!-- Genre and media type, for example "Horror · Movies". -->
+    <string name="genre_grid_title" translatable="false">%1$s · %2$s</string>
 </resources>

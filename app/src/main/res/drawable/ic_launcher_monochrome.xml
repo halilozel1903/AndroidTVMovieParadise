@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Between the geometric and the optical centre of the triangle. -->
+    <group android:translateX="-3">
+        <path
+            android:fillColor="@color/white"
+            android:pathData="M41,31L41,77L80,54Z"
+            android:strokeColor="@color/white"
+            android:strokeLineJoin="round"
+            android:strokeWidth="9" />
+    </group>
+</vector>

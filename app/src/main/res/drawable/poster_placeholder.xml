@@ -12,6 +12,6 @@
     <item
         android:width="48dp"
         android:height="48dp"
-        android:drawable="@drawable/popcorn"
+        android:drawable="@drawable/ic_poster_placeholder"
         android:gravity="center" />
 </layer-list>

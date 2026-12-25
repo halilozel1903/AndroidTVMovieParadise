@@ -3,7 +3,7 @@
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/primary_dark</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.Paradise.Home</item>
     </style>
 
@@ -20,6 +20,17 @@
     <style name="Theme.Paradise.Home">
         <item name="browseRowsMarginTop">@dimen/home_rows_margin_top</item>
         <item name="browseRowsMarginStart">@dimen/home_rows_margin_start</item>
+        <item name="headersVerticalGridStyle">@style/Widget.Paradise.Navigation</item>
+    </style>
+
+    <style name="Theme.Paradise.Grid">
+        <item name="browseRowsMarginTop">@dimen/grid_margin_top</item>
+    </style>
+
+    <!-- The padding inside the entries makes up for the smaller start padding. -->
+    <style name="Widget.Paradise.Navigation" parent="Widget.Leanback.Headers.VerticalGridView">
+        <item name="android:paddingStart">40dp</item>
+        <item name="android:verticalSpacing">6dp</item>
     </style>
 
     <style name="Widget.Paradise.Header" parent="Widget.Leanback.Header">
@@ -43,7 +54,8 @@
 
     <style name="TextAppearance.Paradise.Header" parent="TextAppearance.Leanback.Header">
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/navigation_text</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
     <style name="TextAppearance.Paradise.RowHeader" parent="TextAppearance.Leanback.Row.Header">

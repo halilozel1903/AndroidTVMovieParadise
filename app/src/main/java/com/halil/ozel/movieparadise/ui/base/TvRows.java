@@ -30,6 +30,6 @@ public final class TvRows {
     }
 
     public static VerticalGridPresenter verticalGridPresenter() {
-        return new VerticalGridPresenter(FocusHighlight.ZOOM_FACTOR_XSMALL);
+        return new VerticalGridPresenter(FocusHighlight.ZOOM_FACTOR_XSMALL, false);
     }
 }

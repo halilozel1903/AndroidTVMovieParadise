@@ -20,6 +20,7 @@ import androidx.leanback.widget.OnItemViewSelectedListener;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
+import androidx.leanback.widget.SinglePresenterSelector;
 
 import com.halil.ozel.movieparadise.App;
 import com.halil.ozel.movieparadise.R;
@@ -85,6 +86,7 @@ public class MainFragment extends BrowseSupportFragment
 
         setBrandColor(headersColor());
         setHeadersState(HEADERS_ENABLED);
+        setHeaderPresenterSelector(new SinglePresenterSelector(new NavigationHeaderPresenter()));
         setHeadersTransitionOnBackEnabled(true);
         setSearchAffordanceColor(ContextCompat.getColor(requireContext(), R.color.accent_color));
 

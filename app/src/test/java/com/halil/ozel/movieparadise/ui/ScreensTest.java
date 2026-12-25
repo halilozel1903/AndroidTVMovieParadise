@@ -154,7 +154,7 @@ public class ScreensTest {
         Activity activity = open(GenreMoviesActivity.class,
                 GenreMoviesActivity.newIntent(app, genre, false));
 
-        assertNotNull(findText(activity, "Action"));
+        assertNotNull(findText(activity, "Action · Movies"));
         assertNotNull(findText(activity, "Inception"));
     }
 

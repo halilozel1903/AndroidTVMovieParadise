@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Between the geometric and the optical centre of the triangle. -->
+    <group android:translateX="-3">
+        <path
+            android:pathData="M41,31L41,77L80,54Z"
+            android:strokeWidth="9"
+            android:strokeLineJoin="round">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endColor="#00A3FF"
+                    android:endX="82"
+                    android:endY="76"
+                    android:startColor="#00F0A8"
+                    android:startX="38"
+                    android:startY="30"
+                    android:type="linear" />
+            </aapt:attr>
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endColor="#00A3FF"
+                    android:endX="82"
+                    android:endY="76"
+                    android:startColor="#00F0A8"
+                    android:startX="38"
+                    android:startY="30"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+        <path
+            android:fillColor="@color/primary_dark"
+            android:pathData="M55,47Q62,40 69,49Q61.5,45.5 55,47ZM55,47Q48.5,40 42.5,49.5Q49,45.5 55,47ZM55,47Q63.5,48 64,57Q60,50 55,47ZM55,47Q47,48 46.5,57.5Q50.5,50 55,47ZM55,47Q57,38.5 64.5,40Q58.5,42.5 55,47ZM55,47Q53,37.5 45.5,38.5Q52,42 55,47ZM54,47Q57.5,58 50.5,70.5L55.2,68Q60,57 56.4,47Z" />
+    </group>
+</vector>

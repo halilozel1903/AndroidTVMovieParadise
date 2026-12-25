@@ -58,7 +58,9 @@
         <activity android:name=".ui.search.SearchActivity" />
         <activity android:name=".ui.detail.MediaDetailActivity" />
         <activity android:name=".ui.detail.PersonDetailActivity" />
-        <activity android:name=".ui.genre.GenreMoviesActivity" />
+        <activity
+            android:name=".ui.genre.GenreMoviesActivity"
+            android:theme="@style/Theme.Paradise.Grid" />
         <activity
             android:name=".ui.player.PlayerActivity"
             android:hardwareAccelerated="true"

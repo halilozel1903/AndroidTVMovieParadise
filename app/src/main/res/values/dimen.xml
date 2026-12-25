@@ -12,9 +12,13 @@
     <dimen name="hero_width">560dp</dimen>
     <dimen name="home_rows_clip_top">226dp</dimen>
     <dimen name="home_rows_margin_top">270dp</dimen>
-    <dimen name="home_rows_margin_start">238dp</dimen>
+    <dimen name="home_rows_margin_start">264dp</dimen>
     <!-- A bit less than home_rows_margin_start: Leanback also scales the rows down. -->
-    <dimen name="hero_headers_shift">227dp</dimen>
+    <dimen name="hero_headers_shift">253dp</dimen>
+
+    <!-- Genre grid. The title starts where the centered grid does. -->
+    <dimen name="grid_margin_top">108dp</dimen>
+    <dimen name="grid_title_margin_start">42dp</dimen>
 
     <!-- Detail screens. -->
     <dimen name="details_margin_start">56dp</dimen>
@@ -29,4 +33,7 @@
     <dimen name="lb_browse_item_horizontal_spacing" tools:override="true" tools:ignore="UnusedResources">16dp</dimen>
     <dimen name="lb_browse_item_vertical_spacing" tools:override="true" tools:ignore="UnusedResources">16dp</dimen>
     <dimen name="lb_action_button_corner_radius" tools:override="true" tools:ignore="UnusedResources">20dp</dimen>
+    <!-- The navigation pill marks the focus, so the text does not grow as well. -->
+    <item name="lb_browse_header_select_scale" format="float" type="dimen" tools:override="true" tools:ignore="UnusedResources">1.0</item>
+    <item name="lb_browse_header_unselect_alpha" type="fraction" tools:override="true" tools:ignore="UnusedResources">70%</item>
 </resources>

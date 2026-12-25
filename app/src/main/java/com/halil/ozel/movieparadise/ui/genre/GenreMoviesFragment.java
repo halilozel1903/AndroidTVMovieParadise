@@ -2,7 +2,12 @@ package com.halil.ozel.movieparadise.ui.genre;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.os.BundleCompat;
 import androidx.leanback.app.VerticalGridSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
@@ -74,9 +79,21 @@ public class GenreMoviesFragment extends VerticalGridSupportFragment
 
         tvShows = getArguments().getBoolean(ARG_TV_SHOWS);
 
-        setTitle(genre.getName());
+        setTitle(getString(R.string.genre_grid_title, genre.getName(),
+                getString(tvShows ? R.string.series_label : R.string.movies_label)));
         setupGrid();
         presenter.loadNextPage(genre.getId(), tvShows);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        // Leanback puts titles at the end; there is no search button here to make room for.
+        View title = view.findViewById(androidx.leanback.R.id.title_text);
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) title.getLayoutParams();
+        params.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+        params.setMarginStart(getResources().getDimensionPixelSize(R.dimen.grid_title_margin_start));
+        title.setLayoutParams(params);
     }
 
     private void setupGrid() {
